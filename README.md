@@ -4,7 +4,14 @@ Every EQC classroom game, activity and Bootstrap clone site in one place.
 
 The home page is the **trainer's big screen**: put it on the projector (or share it on the call), and students join each game from their phones by scanning a QR code. No student logins, no apps to install.
 
-It's a simple Bootstrap page with five tabs (Games, Noticeboard, Name Picker, Activities, Clone sites). Each tab fills the screen, so nothing needs scrolling on the projector.
+It's a simple Bootstrap page with four tabs. Each tab fills the screen, so nothing needs scrolling on the projector.
+
+| Tab | What's on it |
+|---|---|
+| 🏠 **Home** | Three always-on QR codes (Emoji Guess, Two Truths & A Lie, Post a note), the noticeboard they post to, and the Name Picker |
+| 🎮 **Games** | Trivia Live and Prompt Battle |
+| 🧩 **Activities** | The other class activities |
+| 🧬 **Clone sites** | The Bootstrap clone sites on GitHub |
 
 **Live:** https://eqc-activities-hub.vercel.app
 
@@ -15,7 +22,7 @@ It's a simple Bootstrap page with five tabs (Games, Noticeboard, Name Picker, Ac
 - [How a class session works](#how-a-class-session-works)
 - [The games](#the-games)
   - [🏆 Trivia Live](#-trivia-live)
-  - [📌 The noticeboard: Emoji Guess and Two Truths & A Lie](#-the-noticeboard-emoji-guess-and-two-truths--a-lie)
+  - [📌 The noticeboard: Emoji Guess, Two Truths & A Lie, and notes](#-the-noticeboard-emoji-guess-two-truths--a-lie-and-notes)
   - [🤖 Prompt Battle](#-prompt-battle)
   - [🎰 Name Picker (slot machine or claw)](#-name-picker-slot-machine-or-claw)
 - [Trainer PIN](#trainer-pin)
@@ -29,8 +36,8 @@ It's a simple Bootstrap page with five tabs (Games, Noticeboard, Name Picker, Ac
 ## How a class session works
 
 1. Open **https://eqc-activities-hub.vercel.app** on the computer connected to the projector.
-2. Pick a tab along the top (or press **1** to **5**), then click a tile. A big **QR code** and short link appear.
-3. Students scan it with their phone camera (or type the link) and play on their phones. Everything they send shows up live on the big screen.
+2. The **Home** tab already shows three QR codes for the noticeboard. For Trivia or Prompt Battle, open **Games** (or press **2**) and click a tile. Press **1** to **4** to jump between tabs.
+3. Students scan a QR code with their phone camera and play on their phones. Click a QR code to make it big, with a short link they can type. Everything they send shows up live on the big screen.
 4. Buttons that change things for everyone ask for the [trainer PIN](#trainer-pin) the first time.
 
 Online class? Share the home page on the call. Every QR code also shows a short link and a 4-letter code that students can type.
@@ -73,16 +80,16 @@ On students' phones:
 
 ---
 
-### 📌 The noticeboard: Emoji Guess and Two Truths & A Lie
+### 📌 The noticeboard: Emoji Guess, Two Truths & A Lie, and notes
 
-The noticeboard has its own tab on the home page (📌, or press **2**). Students post to it from their phones, and you reveal the answers one card at a time. Opening the Emoji Guess or Two Truths tile also opens the noticeboard behind the QR code, so entries are right there when you close it.
+The noticeboard is on the **Home** tab, under three QR codes that are always on screen. Students post to it from their phones, and you reveal the answers one card at a time.
 
 ![Opening and revealing cards on the noticeboard](docs/media/noticeboard-reveal.gif)
 
 **Running it**
 
-1. Click the **Emoji Guess** or **Two Truths** tile (or the QR buttons above the board).
-2. Students scan the QR code and post. Cards pin themselves to the board as they arrive, with the newest first.
+1. Students scan one of the QR codes above the board (click a QR code to show it full size).
+2. They post from their phones. Cards pin themselves to the board as they arrive, with the newest first. The filter chips show one kind at a time.
 3. Click a card to blow it up for the projector. The class guesses out loud.
 4. Click **✨ Reveal** to flip it:
    - **Emoji Guess** shows the answer.
@@ -95,12 +102,15 @@ These QR codes never change, so you can put them on a slide:
 |---|---|
 | Emoji Guess | `/class-games/emoji.html` |
 | Two Truths & A Lie | `/class-games/truths.html` |
+| Post a note | `/class-games/note.html` |
 
 **😀 Emoji Guess on a phone.** Students pick a category, type the secret answer, and build the clue with the **＋ Add emoji** button. It opens the full emoji set with search, so no keyboard typing is needed.
 
 <p><img src="docs/media/emoji-picker.gif" width="300" alt="Building an emoji clue on a phone"></p>
 
 **🎭 Two Truths & A Lie on a phone.** Students write two true things about themselves. The **AI writes a believable lie in the same style** (same length, tone, even lowercase if they type that way). It stays secret, even from them, until you reveal it. If the AI is ever unavailable, a built-in bank of ordinary-sounding lies is used, so it always works.
+
+**📝 Post a note on a phone.** Students tap **✏️ Write** for a short message (up to 140 characters) or **🎨 Draw** for a sketch pad with 6 colours, a thin or thick pen, undo and clear. Their name is optional; without one the card says "from someone". Notes pop up straight away, there's nothing to reveal, and the ✕ on a card removes it (trainer PIN).
 
 ![The noticeboard](docs/media/noticeboard.png)
 
@@ -134,7 +144,7 @@ If you refresh or close the home page mid-game, the battle comes back where it w
 
 ### 🎰 Name Picker (slot machine or claw)
 
-Picks who answers the next question. It has its own tab on the home page (🎰, or press **3**), and `/#picker` opens straight to it.
+Picks who answers the next question. It sits on the **Home** tab, next to the noticeboard, and `/#picker` opens Home. The machine and **Spin!** stay on show; **✏️ Names** opens the list over them, and **⛶ Full screen** shows the machine and the list side by side.
 
 | 🎰 Slot machine | 🕹️ Claw machine |
 |---|---|
@@ -144,7 +154,7 @@ Picks who answers the next question. It has its own tab on the home page (🎰, 
 - **Spin! / Grab!** picks a name, plays the animation, and shows a "You're up!" banner.
 - **Tally:** each name shows **picked N× this round**.
 - **Fair mode** (on by default): picked names sit out until everyone has had a turn, then it starts again.
-- **🔄 New round** resets the tallies. **⛶ Full screen** fills the projector.
+- **🔄 New round** resets the tallies (inside ✏️ Names). **⛶ Full screen** fills the projector.
 
 ![Name Picker](docs/media/picker.png)
 
@@ -287,12 +297,13 @@ flowchart LR
 | `assets/hub.css` | The shared game-show look every page uses: colours, fonts (Bungee + Baloo 2), chunky buttons, cards, pop-ups |
 | `assets/hub.js` | Shared helpers: safe text (`esc`), trainer PIN, pop-ups, toasts, QR codes, confetti |
 | `assets/sound.js` | Music and sound effects, all generated in the browser with the Web Audio API (no audio files) |
-| `assets/noticeboard.js` | The noticeboard: cards, filters, spotlight, Reveal, Clear board |
+| `assets/noticeboard.js` | The noticeboard: the QR strip, cards, filters, spotlight, Reveal, Clear board |
+| `assets/note-logic.js` | The rules for a note: text length, optional name, and which pictures are allowed (checked on the phone and again on the big screen) |
 | `assets/picker.js`, `assets/picker-logic.js` | The Name Picker (slot and claw animations) and its rules (fair mode, tallies, pasted lists) |
 | `assets/battle-stage.js`, `assets/battle-logic.js` | The Prompt Battle big screen and its rules (rounds, votes, scores, the challenge list) |
 | `quiz.html`, `assets/trivia-page.js`, `assets/trivia-logic.js`, `quiz-bank.js` | Trivia Live: the page, its scoring and leaderboard rules, and the question bank |
 | `assets/lie-bank.js` | The backup lies used if the AI is unavailable |
-| `class-games/*.html` | The student phone pages: `emoji`, `truths`, `battle`, `picker` |
+| `class-games/*.html` | The student phone pages: `emoji`, `truths`, `note`, `battle`, `picker` |
 | `api/ai.mjs` | The Vercel Function that asks the AI for a lie or a battle reply |
 | `activity-store.js` | Reading, writing and live-listening to Supabase |
 | `assets/vendor/` | Bundled libraries: QR codes (qrcode-generator), confetti (canvas-confetti), the emoji picker (emoji-picker-element) |
@@ -329,7 +340,7 @@ The old addresses still work and redirect to their new homes (see `vercel.json`)
 | Old address | Now goes to |
 |---|---|
 | `/dashboard.html`, `/game-dashboard.html`, `/play.html` | The home page |
-| `/slot-pick/` | The Name Picker tab on the home page |
+| `/slot-pick/` | The Home tab, where the Name Picker is |
 | `/class-games/prompts.html` | Prompt Battle |
 | `/bootstrap-clone-…/` | That clone's folder on GitHub (the clones aren't hosted live; see above) |
 
@@ -358,7 +369,8 @@ sh tests/run-all.sh
 - **Browser tests** (`tests/e2e`) drive every page in headless Chrome.
   - They swap the real database for a fake one (`tests/e2e/fake-store.js`), so they never touch class data.
   - Coverage includes every game flow, odd or hostile text, the AI being down, double-taps, refreshing mid-game, re-scanning a QR code, and the real animations.
-  - The home page tests check the tabs (clicks, `/#picker` links, number keys), that the page never scrolls at 1280×720, 1366×768 and 1920×1080, the light/dark switch, and that hub pop-ups, toasts and buttons still work next to Bootstrap.
+  - The home page tests check the tabs (clicks, old `/#picker` links, number keys), that the page never scrolls at 1280×720, 1366×768 and 1920×1080, the light/dark switch, and that hub pop-ups, toasts and buttons still work next to Bootstrap.
+  - The note tests post a written note and a drawing (with undo) from a phone, and check the board refuses unsafe pictures.
   - Bootstrap comes from the jsDelivr CDN, so the tests fetch it once per run and reuse it.
 
 ### Deploy

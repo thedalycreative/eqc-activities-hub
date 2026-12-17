@@ -36,29 +36,24 @@
 
       <ul class="nav nav-pills hub-tabs" id="hub-tabs" role="tablist" aria-label="Hub sections">
         <li class="nav-item" role="presentation">
-          <button class="nav-link t-bulb active" id="tab-games" type="button" role="tab"
-                  data-bs-toggle="pill" data-bs-target="#games" aria-controls="games" aria-selected="true"
-                  aria-keyshortcuts="1"><span aria-hidden="true">🎮</span> Games</button>
+          <button class="nav-link t-bulb active" id="tab-home" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#home" aria-controls="home" aria-selected="true"
+                  aria-keyshortcuts="1"><span aria-hidden="true">🏠</span> Home</button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link t-cork" id="tab-noticeboard" type="button" role="tab"
-                  data-bs-toggle="pill" data-bs-target="#noticeboard" aria-controls="noticeboard" aria-selected="false"
-                  aria-keyshortcuts="2"><span aria-hidden="true">📌</span> Noticeboard</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link t-sky" id="tab-picker" type="button" role="tab"
-                  data-bs-toggle="pill" data-bs-target="#picker" aria-controls="picker" aria-selected="false"
-                  aria-keyshortcuts="3"><span aria-hidden="true">🎰</span> Name Picker</button>
+          <button class="nav-link t-orange" id="tab-games" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#games" aria-controls="games" aria-selected="false"
+                  aria-keyshortcuts="2"><span aria-hidden="true">🎮</span> Games</button>
         </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link t-lime" id="tab-activities" type="button" role="tab"
                   data-bs-toggle="pill" data-bs-target="#activities" aria-controls="activities" aria-selected="false"
-                  aria-keyshortcuts="4"><span aria-hidden="true">🧩</span> Activities</button>
+                  aria-keyshortcuts="3"><span aria-hidden="true">🧩</span> Activities</button>
         </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link t-teal" id="tab-clones" type="button" role="tab"
                   data-bs-toggle="pill" data-bs-target="#clones" aria-controls="clones" aria-selected="false"
-                  aria-keyshortcuts="5"><span aria-hidden="true">🧬</span> Clone sites</button>
+                  aria-keyshortcuts="4"><span aria-hidden="true">🧬</span> Clone sites</button>
         </li>
       </ul>
 
@@ -69,7 +64,22 @@
     <!-- One tab panel fills the screen at a time -->
     <main class="tab-content hub-panels">
 
-      <section class="tab-pane fade show active hub-pane" id="games" role="tabpanel" aria-labelledby="tab-games" tabindex="0">
+      <!-- Home: QR codes to post, the noticeboard they post to, and the Name Picker -->
+      <section class="tab-pane fade show active hub-pane" id="home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+        <div class="home-grid">
+          <div class="home-board" id="noticeboard" role="region" aria-labelledby="h-board">
+            <h2 class="visually-hidden" id="h-board">Noticeboard</h2>
+            <div class="join-strip" id="join-strip"></div>
+            <div id="noticeboard-root"></div>
+          </div>
+          <div class="home-picker" id="picker" role="region" aria-labelledby="h-picker">
+            <h2 class="visually-hidden" id="h-picker">Name Picker</h2>
+            <div id="picker-root"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-pane fade hub-pane" id="games" role="tabpanel" aria-labelledby="tab-games" tabindex="0">
         <h2 class="visually-hidden">Games</h2>
         <ul class="tiles games-tiles">
           <li>
@@ -80,45 +90,14 @@
             </a>
           </li>
           <li>
-            <button class="tile t-bulb" data-game="emoji">
-              <span class="emoji" aria-hidden="true">😀</span>
-              <h3>Emoji Guess</h3>
-              <p>Students build an emoji clue. You reveal the answer.</p>
-            </button>
-          </li>
-          <li>
-            <button class="tile t-pink" data-game="truths">
-              <span class="emoji" aria-hidden="true">🎭</span>
-              <h3>Two Truths &amp; A Lie</h3>
-              <p>Two truths from them, one sneaky lie from the AI.</p>
-            </button>
-          </li>
-          <li>
             <button class="tile t-teal" data-game="battle">
               <span class="emoji" aria-hidden="true">🤖</span>
               <h3>Prompt Battle</h3>
               <p>Write prompts, let the AI answer, vote for the best.</p>
             </button>
           </li>
-          <li>
-            <button class="tile t-sky" data-game="picker">
-              <span class="emoji" aria-hidden="true">🎰</span>
-              <h3>Name Picker</h3>
-              <p>Slot machine or claw: who's answering next?</p>
-            </button>
-          </li>
         </ul>
         <p class="phone-hint"><span aria-hidden="true">📱</span> Students play on their phones: start a game, then scan the QR code on this screen.</p>
-      </section>
-
-      <section class="tab-pane fade hub-pane" id="noticeboard" role="tabpanel" aria-labelledby="tab-noticeboard" tabindex="0">
-        <h2 class="visually-hidden">Noticeboard</h2>
-        <div id="noticeboard-root"></div>
-      </section>
-
-      <section class="tab-pane fade hub-pane" id="picker" role="tabpanel" aria-labelledby="tab-picker" tabindex="0">
-        <h2 class="visually-hidden">Name Picker</h2>
-        <div id="picker-root"></div>
       </section>
 
       <section class="tab-pane fade hub-pane" id="activities" role="tabpanel" aria-labelledby="tab-activities" tabindex="0">
@@ -211,7 +190,7 @@
 
     <footer class="hub-foot">
       <span>Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes</span>
-      <span class="keys-hint">Press <kbd>1</kbd> to <kbd>5</kbd> to switch tabs</span>
+      <span class="keys-hint">Press <kbd>1</kbd> to <kbd>4</kbd> to switch tabs</span>
     </footer>
   </div>
 

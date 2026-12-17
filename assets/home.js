@@ -1,14 +1,15 @@
-// Home page wiring: tabs, light/dark switch, trainer buttons, game tiles, noticeboard, picker and battle stage.
+// Home page wiring: tabs, light/dark switch, trainer buttons, QR strip, noticeboard, picker, game tiles and battle stage.
 import { isTrainer, lockTrainer, requireTrainer, toast } from './hub.js';
 import { muteButton } from './sound.js';
-import { mountNoticeboard, showJoinQr } from './noticeboard.js';
+import { mountNoticeboard, mountJoinStrip } from './noticeboard.js';
 import { mountPicker } from './picker.js';
 import { openBattle, hasSavedBattle } from './battle-stage.js';
 
 // ── Tabs ──────────────────────────────────────────────────────
-// Bootstrap's tab plugin does the switching. The address bar keeps the open tab (/#picker),
-// so a refresh lands on the same tab and old /#picker links still work.
-const TABS = ['games', 'noticeboard', 'picker', 'activities', 'clones'];
+// Bootstrap's tab plugin does the switching. The address bar keeps the open tab (/#games),
+// so a refresh lands on the same tab. Old /#picker and /#noticeboard links open Home.
+const TABS = ['home', 'games', 'activities', 'clones'];
+const OLD_LINKS = { picker: 'home', noticeboard: 'home' };
 const tabButton = name => document.getElementById(`tab-${name}`);
 
 function showTab(name) {
@@ -17,22 +18,23 @@ function showTab(name) {
 }
 
 TABS.forEach(name => tabButton(name).addEventListener('shown.bs.tab', () => {
-  const url = name === 'games' ? location.pathname + location.search : `#${name}`;
+  const url = name === 'home' ? location.pathname + location.search : `#${name}`;
   history.replaceState(null, '', url);
   // The claw machine measures its glass to lay out the capsules, and it can't measure a hidden tab.
-  if (name === 'picker') window.dispatchEvent(new Event('resize'));
+  if (name === 'home') window.dispatchEvent(new Event('resize'));
 }));
 
 const openTabFromAddress = () => {
-  const name = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const name = OLD_LINKS[hash] || hash;
   if (TABS.includes(name)) showTab(name);
 };
 window.addEventListener('hashchange', openTabFromAddress);
 
-// Number keys 1 to 5 jump between tabs, unless someone is typing or a pop-up is open.
+// Number keys 1 to 4 jump between tabs, unless someone is typing or a pop-up is open.
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
-  const index = ['1', '2', '3', '4', '5'].indexOf(e.key);
+  const index = ['1', '2', '3', '4'].indexOf(e.key);
   if (index < 0) return;
   if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (document.querySelector('.modal-backdrop') || document.body.matches('.stage-open, .picker-theatre')) return;
@@ -96,23 +98,17 @@ document.addEventListener('trainer-change', paintChip);
 paintChip();
 document.getElementById('toolbar').append(chip, muteButton(), themeBtn);
 
+// ── Home: QR codes, noticeboard and Name Picker ───────────────
+mountJoinStrip(document.getElementById('join-strip'));
+mountNoticeboard(document.getElementById('noticeboard-root'));
+mountPicker(document.getElementById('picker-root'), { compact: true });
+
 // ── Game tiles ────────────────────────────────────────────────
 document.getElementById('games').addEventListener('click', e => {
-  const tile = e.target.closest('[data-game]');
-  if (!tile) return;
-  const game = tile.dataset.game;
-  if (game === 'emoji' || game === 'truths') {
-    showTab('noticeboard'); // so the entries are right there once the QR pop-up closes
-    showJoinQr(game);
-  }
-  else if (game === 'picker') showTab('picker');
-  else if (game === 'battle') openBattle();
+  if (e.target.closest('[data-game="battle"]')) openBattle();
 });
 
-mountNoticeboard(document.getElementById('noticeboard-root'));
-mountPicker(document.getElementById('picker-root'));
-
-// Open the tab named in the address (/#picker), now that everything is mounted.
+// Open the tab named in the address (/#games), now that everything is mounted.
 openTabFromAddress();
 
 // If a Prompt Battle was running when this page was closed or refreshed, bring it back.

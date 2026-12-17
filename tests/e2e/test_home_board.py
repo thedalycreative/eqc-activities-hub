@@ -1,4 +1,4 @@
-from conftest import rows, seed, show_tab, unlock
+from conftest import rows, seed, unlock
 
 EMOJI = {
     "emoji-1": {"contributor": "Sam", "category": "Movie", "answer": "The Lion King",
@@ -17,7 +17,6 @@ def open_home(page, base_url):
     seed(page, "emoji", EMOJI)
     seed(page, "truths", TRUTHS)
     page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 2")
-    show_tab(page, "noticeboard")
 
 
 def tap_pin(page):
@@ -109,14 +108,124 @@ def test_new_card_appears_live(page, base_url):
 
 def test_join_qr_modal(page, base_url):
     page.goto(f"{base_url}/")
-    page.click("[data-game='emoji']")
+    page.click("#join-strip [data-qr='emoji']")
     modal = page.locator(".modal")
     assert modal.locator("svg").count() >= 1
     assert "localhost:8765/class-games/emoji.html" in modal.inner_text()
-    assert "Entries pop up on the Noticeboard tab" in modal.inner_text()
-    page.wait_for_selector("#noticeboard.active.show")  # the board is open behind the pop-up
+    assert "Clues pop up on the noticeboard" in modal.inner_text()
 
 
 def test_home_has_no_console_errors(page, context, base_url):
     open_home(page, base_url)
     assert context.console_errors == []
+
+
+# ── 📝 Post a note ──────────────────────────────────────────────
+
+PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8"
+       "z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+NOTES = {
+    "note-1": {"kind": "text", "text": "Hi everyone!", "contributor": "Priya", "submittedAt": 3000},
+    "note-2": {"kind": "drawing", "drawing": PNG, "contributor": "", "submittedAt": 4000},
+}
+
+
+def test_notes_and_drawings_show_on_the_board(page, base_url):
+    open_home(page, base_url)
+    seed(page, "note", NOTES)
+    page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 4")
+    drawing = page.locator(".nb-card[data-kind='note'][data-id='note-2']")
+    assert drawing.locator("img.nb-drawing").get_attribute("src") == PNG
+    assert "from someone" in drawing.inner_text()
+    note = page.locator(".nb-card[data-kind='note'][data-id='note-1']")
+    assert "Hi everyone!" in note.inner_text() and "from Priya" in note.inner_text()
+    page.click(".nb-filter[data-filter='note']")
+    assert page.locator(".nb-card:visible").count() == 2
+    note.click()  # spotlight, with nothing to reveal
+    assert "Hi everyone!" in page.inner_text(".modal")
+    assert page.locator(".modal .reveal-btn").count() == 0
+
+
+def test_board_refuses_unsafe_drawings(page, base_url):
+    open_home(page, base_url)
+    seed(page, "note", {
+        "note-x": {"kind": "drawing", "drawing": "javascript:alert(1)", "submittedAt": 1},
+        "note-y": {"kind": "drawing", "drawing": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=", "submittedAt": 2},
+        "note-z": {"kind": "text", "text": "<img src=x onerror=alert(1)>", "submittedAt": 3},
+    })
+    page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 3")
+    assert page.locator("#noticeboard img").count() == 0
+    assert "<img src=x onerror=alert(1)>" in page.inner_text("#noticeboard .nb-card[data-kind='note']")
+
+
+def test_clear_board_removes_notes_too(page, context, base_url):
+    unlock(context)
+    open_home(page, base_url)
+    seed(page, "note", NOTES)
+    page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 4")
+    page.click("#nb-clear")
+    page.click(".confirm-yes")
+    page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 0")
+    assert rows(page, "note") == {}
+
+
+def test_phone_posts_a_written_note(context, base_url):
+    board = context.new_page()
+    open_home(board, base_url)
+    phone = context.new_page()
+    phone.set_viewport_size({"width": 390, "height": 844})
+    phone.goto(f"{base_url}/class-games/note.html")
+    phone.click("#submit")
+    assert "Write something first" in phone.inner_text("#error")
+    phone.fill("textarea[name=text]", "  See you Monday  ")
+    assert phone.inner_text("#note-count") == "18/140"
+    phone.click("#submit")
+    phone.wait_for_selector("#done:not([hidden])")
+    assert "See you Monday" in phone.inner_text("#done-preview")
+    board.wait_for_selector(".nb-card[data-kind='note']:has-text('See you Monday')")
+    assert "from someone" in board.inner_text(".nb-card[data-kind='note']")
+    saved = list(rows(phone, "note").values())[0]
+    assert saved["kind"] == "text" and saved["text"] == "See you Monday" and saved["contributor"] == ""
+
+
+def test_phone_posts_a_drawing_with_undo(context, base_url):
+    board = context.new_page()
+    open_home(board, base_url)
+    phone = context.new_page()
+    phone.set_viewport_size({"width": 390, "height": 844})
+    phone.goto(f"{base_url}/class-games/note.html")
+    phone.click("#mode-draw")
+    phone.click("#submit")
+    assert "Draw something first" in phone.inner_text("#error")
+    pad = phone.locator("#pad").bounding_box()
+
+    def stroke(y):
+        phone.mouse.move(pad["x"] + 40, pad["y"] + y)
+        phone.mouse.down()
+        for i in range(12):
+            phone.mouse.move(pad["x"] + 40 + i * 20, pad["y"] + y + i * 4)
+        phone.mouse.up()
+
+    def pixel(y):
+        """The colour on the pad where a stroke at height y starts."""
+        return phone.evaluate("""([x, y]) => {
+            const pad = document.getElementById('pad');
+            const r = pad.getBoundingClientRect();
+            const d = pad.getContext('2d').getImageData(Math.round(x * pad.width / r.width), Math.round(y * pad.height / r.height), 1, 1).data;
+            return [d[0], d[1], d[2]];
+        }""", [40, y])
+
+    phone.click("[aria-label='Red pen']")
+    stroke(40)
+    stroke(140)
+    assert pixel(40) == [255, 90, 78] and pixel(140) == [255, 90, 78]
+    phone.click("#undo")  # drops only the last stroke
+    assert pixel(40) == [255, 90, 78]
+    assert pixel(140) == [255, 255, 255]
+    phone.fill("input[name=name]", "Ali")
+    phone.click("#submit")
+    phone.wait_for_selector("#done:not([hidden]) img")
+    card = board.locator(".nb-card[data-kind='note']")
+    card.wait_for()
+    assert card.locator("img.nb-drawing").get_attribute("src").startswith("data:image/")
+    assert "from Ali" in card.inner_text()

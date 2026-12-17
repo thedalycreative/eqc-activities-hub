@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-GAME_PAGES = ["/", "/quiz.html", "/class-games/emoji.html", "/class-games/truths.html",
+GAME_PAGES = ["/", "/quiz.html", "/class-games/emoji.html", "/class-games/truths.html", "/class-games/note.html",
               "/class-games/battle.html?code=ABCD", "/class-games/picker.html"]
 
 

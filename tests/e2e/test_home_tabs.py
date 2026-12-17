@@ -2,7 +2,7 @@
 import pytest
 from conftest import show_tab
 
-TABS = ["games", "noticeboard", "picker", "activities", "clones"]
+TABS = ["home", "games", "activities", "clones"]
 
 
 def open_home(page, base_url, hash=""):
@@ -21,20 +21,47 @@ def test_bootstrap_loads_from_the_cdn(page, base_url):
     assert page.evaluate("typeof bootstrap.Tab") == "function"
 
 
-def test_games_tab_is_open_first(page, base_url):
+def test_home_tab_is_open_first(page, base_url):
     open_home(page, base_url)
-    assert open_tab(page) == "games"
-    assert page.get_attribute("#tab-games", "aria-selected") == "true"
-    assert not page.locator("#noticeboard").is_visible()
+    assert open_tab(page) == "home"
+    assert page.get_attribute("#tab-home", "aria-selected") == "true"
+    assert not page.locator("#games").is_visible()
+
+
+def test_home_has_the_qr_codes_the_board_and_the_picker(page, base_url):
+    open_home(page, base_url)
+    cards = page.locator("#join-strip .join-card")
+    assert cards.count() == 3
+    assert [c.get_attribute("data-qr") for c in cards.all()] == ["emoji", "truths", "note"]
+    assert page.locator("#join-strip .join-card svg").count() == 3
+    assert page.locator("#noticeboard .nb-board").is_visible()
+    assert page.locator("#picker-go").is_visible()
+    assert page.locator("#picker-names-btn").is_visible()
+    assert not page.locator("#picker-names-input").is_visible()  # the names list waits behind ✏️ Names
+
+
+def test_qr_card_opens_a_big_qr_with_the_link(page, base_url):
+    open_home(page, base_url)
+    page.click("#join-strip [data-qr='note']")
+    modal = page.locator(".modal")
+    assert "Post a note" in modal.inner_text()
+    assert "localhost:8765/class-games/note.html" in modal.inner_text()
+    assert modal.locator(".qr svg").bounding_box()["width"] > 200
+
+
+def test_games_tab_has_trivia_and_prompt_battle_only(page, base_url):
+    open_home(page, base_url)
+    show_tab(page, "games")
+    assert page.eval_on_selector_all("#games .tile", "els => els.map(e => e.dataset.game)") == ["trivia", "battle"]
 
 
 def test_clicking_a_tab_shows_its_panel_and_updates_the_address(page, base_url):
     open_home(page, base_url)
     show_tab(page, "activities")
     assert page.locator("#activities .tile").first.is_visible()
-    assert not page.locator("#games").is_visible()
+    assert not page.locator("#home").is_visible()
     assert page.evaluate("location.hash") == "#activities"
-    show_tab(page, "games")
+    show_tab(page, "home")
     assert page.evaluate("location.hash") == ""
 
 
@@ -45,29 +72,44 @@ def test_address_opens_the_tab(page, base_url, name):
     assert open_tab(page) == name
 
 
+@pytest.mark.parametrize("old", ["picker", "noticeboard"])
+def test_old_links_open_home(page, base_url, old):
+    open_home(page, base_url, "#games")
+    page.wait_for_selector("#games.active.show")
+    page.evaluate(f"location.hash = '#{old}'")
+    page.wait_for_selector("#home.active.show")
+
+
 def test_number_keys_switch_tabs(page, base_url):
     open_home(page, base_url)
-    for key, name in zip("12345", TABS):
+    for key, name in zip("1234", TABS):
         page.keyboard.press(key)
         page.wait_for_selector(f"#{name}.active.show")
-    page.keyboard.press("3")
-    page.wait_for_selector("#picker.active.show")
+    page.keyboard.press("1")
+    page.wait_for_selector("#home.active.show")
 
 
 def test_number_keys_leave_typing_alone(page, base_url):
-    open_home(page, base_url, "#picker")
-    page.wait_for_selector("#picker.active.show")
-    page.click("#picker-names-input")
-    page.keyboard.type("Room 1")
-    assert open_tab(page) == "picker"
-    assert page.input_value("#picker-names-input") == "Room 1"
-
-
-def test_name_picker_tile_opens_the_picker_tab(page, base_url):
     open_home(page, base_url)
-    page.click("[data-game='picker']")
-    page.wait_for_selector("#picker.active.show")
-    assert page.locator("#picker-go").is_visible()
+    page.click("#picker-names-btn")
+    page.click("#picker-names-input")
+    page.keyboard.type("Room 2")
+    assert open_tab(page) == "home"
+    assert page.input_value("#picker-names-input") == "Room 2"
+
+
+def test_names_button_opens_and_closes_the_list(page, base_url):
+    open_home(page, base_url)
+    page.click("#picker-names-btn")
+    assert page.get_attribute("#picker-names-btn", "aria-expanded") == "true"
+    assert page.locator("#picker-names-input").is_visible()
+    assert page.evaluate("document.activeElement.id") == "picker-names-input"
+    page.keyboard.press("Escape")
+    assert not page.locator("#picker-names-input").is_visible()
+    assert page.evaluate("document.activeElement.id") == "picker-names-btn"
+    page.click("#picker-names-btn")
+    page.click("#picker-names-done")
+    assert page.get_attribute("#picker-names-btn", "aria-expanded") == "false"
 
 
 @pytest.mark.parametrize("size", [(1280, 720), (1920, 1080), (1366, 768)])
@@ -78,6 +120,10 @@ def test_projector_page_never_scrolls(page, base_url, size):
         show_tab(page, name)
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"), name
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+    show_tab(page, "home")
+    for part in ["#join-strip", "#noticeboard .nb-board", "#picker-go"]:
+        box = page.locator(part).bounding_box()
+        assert box["y"] + box["height"] <= size[1], part
     # every tab fits in one row next to the sign and the trainer buttons
     middles = page.eval_on_selector_all(".hub-bar > *", "els => els.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 })")
     assert max(middles) - min(middles) < 30
@@ -145,6 +191,7 @@ def test_saved_theme_is_set_before_the_page_paints(page, context, base_url):
 def test_battle_stage_stays_dark_in_light_mode(page, base_url):
     page.emulate_media(color_scheme="light")
     open_home(page, base_url)
+    show_tab(page, "games")
     page.click("[data-game='battle']")
     page.wait_for_selector(".battle-stage")
     assert page.evaluate("getComputedStyle(document.querySelector('.battle-stage')).color") == "rgb(255, 248, 231)"
@@ -175,8 +222,7 @@ def test_hub_pin_modal_is_visible_and_sized(page, base_url):
 
 
 def test_hub_buttons_keep_their_colour_on_hover(page, base_url):
-    open_home(page, base_url, "#noticeboard")
-    page.wait_for_selector("#noticeboard.active.show")
+    open_home(page, base_url)
     button = page.locator("#nb-clear")
     before = button.evaluate("b => getComputedStyle(b).backgroundColor")
     button.hover()
@@ -187,8 +233,8 @@ def test_hub_buttons_keep_their_colour_on_hover(page, base_url):
 
 
 def test_hub_rows_do_not_stretch_buttons(page, base_url):
-    open_home(page, base_url, "#picker")
-    page.wait_for_selector("#picker.active.show")
+    open_home(page, base_url)
+    page.click("#picker-names-btn")
     add = page.locator("#picker-add").bounding_box()
     row = page.locator("#picker-add").evaluate("b => b.parentElement.getBoundingClientRect().width")
     assert add["width"] < row / 2

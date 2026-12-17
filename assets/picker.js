@@ -1,4 +1,6 @@
 // Name Picker on the home page: a slot machine or a claw machine that picks who answers next.
+// compact: the machine and Spin stay on show, and the names list opens over them with ✏️ Names.
+// Full screen always shows the machine and the names side by side.
 import { listen, write, writeMany, removeAt, removeActivity, id } from '../activity-store.js';
 import { esc, requireTrainer, toast, celebrate, secureRandom, openModal } from './hub.js';
 import { play } from './sound.js';
@@ -14,7 +16,7 @@ function getMode() {
   try { return localStorage.getItem(MODE_KEY) === 'claw' ? 'claw' : 'slot'; } catch { return 'slot'; }
 }
 
-export function mountPicker(root) {
+export function mountPicker(root, { compact = false } = {}) {
   let names = [];               // NameRow[]
   let fairMode = true;
   let mode = getMode();
@@ -23,7 +25,7 @@ export function mountPicker(root) {
   let spins = 0;
 
   root.innerHTML = `
-    <div class="picker-wrap">
+    <div class="picker-wrap${compact ? ' compact' : ''}">
       <div class="picker-machine-col">
         <div class="row picker-modes" role="group" aria-label="Picker style">
           <button class="pill mode-btn" data-mode="slot">🎰 Slot</button>
@@ -31,13 +33,17 @@ export function mountPicker(root) {
           <button class="pill" id="picker-full" title="Full screen for the projector">⛶ Full screen</button>
         </div>
         <div class="picker-machine" id="picker-machine"></div>
-        <div class="row" style="justify-content:center">
+        <div class="row picker-go-row" style="justify-content:center">
           <button class="btn btn-big btn-tomato" id="picker-go">Spin!</button>
+          ${compact ? '<button class="btn btn-big" id="picker-names-btn" aria-expanded="false" aria-controls="picker-names">✏️ Names <span id="picker-names-count"></span></button>' : ''}
         </div>
         <div class="picker-winner" id="picker-winner" aria-live="assertive" data-spins="0"></div>
       </div>
-      <div class="picker-names-col card">
-        <h3>Names <span class="muted" id="picker-count"></span></h3>
+      <div class="picker-names-col card" id="picker-names">
+        <div class="picker-names-head">
+          <h3>Names <span class="muted" id="picker-count"></span></h3>
+          ${compact ? '<button class="btn btn-teal" id="picker-names-done">✓ Done</button>' : ''}
+        </div>
         <label class="field"><span class="sr-label">Add a name, or paste the whole class list (one per line)</span>
           <textarea id="picker-names-input" rows="2" placeholder="Add a name, or paste a list"></textarea>
         </label>
@@ -63,6 +69,7 @@ export function mountPicker(root) {
   function renderList() {
     const list = $('.picker-list');
     $('#picker-count').textContent = names.length ? `(${names.length})` : '';
+    if (compact) $('#picker-names-count').textContent = `(${names.length})`;
     $('#picker-fair').checked = fairMode;
     if (!names.length) {
       list.innerHTML = '<li class="picker-empty">No names yet. Type some in, or show the QR code.</li>';
@@ -266,6 +273,8 @@ export function mountPicker(root) {
       return;
     }
     if (t.closest('#picker-go')) return go();
+    if (t.closest('#picker-names-btn')) return setNamesOpen(true);
+    if (t.closest('#picker-names-done')) return setNamesOpen(false);
     if (t.closest('#picker-add')) return addNames();
     if (t.closest('#picker-qr')) return showJoinQr('picker');
     if (t.closest('#picker-full')) {
@@ -304,6 +313,19 @@ export function mountPicker(root) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addNames(); }
   });
   window.addEventListener('resize', () => { if (!busy) layoutCapsules(); });
+  function setNamesOpen(on) {
+    if (!compact) return;
+    $('.picker-wrap').classList.toggle('names-open', on);
+    $('#picker-names-btn').setAttribute('aria-expanded', String(on));
+    if (on) $('#picker-names-input').focus({ preventScroll: true });
+    else $('#picker-names-btn').focus({ preventScroll: true });
+  }
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('.picker-wrap').classList.contains('names-open') && !document.querySelector('.modal-backdrop')) {
+      e.stopPropagation();
+      setNamesOpen(false);
+    }
+  });
   function setTheatre(on) {
     document.body.classList.toggle('picker-theatre', on);
     $('#picker-full').textContent = on ? '✕ Exit full screen' : '⛶ Full screen';

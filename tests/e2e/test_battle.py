@@ -6,7 +6,7 @@ CHALLENGE = "Get the AI to write a 1-star review of the Moon"
 def open_lobby(context, base_url, seconds=60):
     unlock(context)
     stage = context.new_page()
-    stage.goto(f"{base_url}/")
+    stage.goto(f"{base_url}/#games")
     stage.click("[data-game='battle']")
     stage.select_option("#battle-challenge", CHALLENGE)
     stage.click(f".time-chip[data-seconds='{seconds}']")
@@ -187,6 +187,6 @@ def test_battle_can_be_ended_from_any_screen(context, base_url):
         f"JSON.parse(localStorage.getItem('fake-db')).rows['battle-{code}'].state.status === 'finished'")
     assert stage.evaluate("localStorage.getItem('eqc-battle-code')") is None
     stage.reload()
-    stage.wait_for_selector("#games.active")
+    stage.wait_for_selector(".hub-pane.active")
     stage.wait_for_timeout(500)
     assert stage.locator(".battle-stage").count() == 0

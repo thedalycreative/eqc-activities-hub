@@ -82,6 +82,8 @@ code { color: inherit; }
   --tab-off: rgba(255, 255, 255, .55);
 }
 html { background: var(--page-base); }
+/* In dark mode the browser draws plain buttons with light text; hub buttons expect their parent's ink */
+button { color: inherit; }
 body { color: var(--page-fg); background: var(--page-bg); }
 .muted { color: var(--page-muted); }
 
@@ -118,7 +120,6 @@ body.picker-theatre #picker {
 .hub-sign h1 { font-size: clamp(1.1rem, 1.5vw, 1.55rem); white-space: nowrap; text-shadow: 0 3px 0 var(--ink); }
 
 /* The tabs: unlit outline buttons; the open one lights up in its colour */
-.t-cork { --c: #C98B4E; }
 .hub-tabs { gap: 8px; margin: 0 auto; }
 .hub-tabs .nav-link {
   display: flex;
@@ -167,6 +168,51 @@ body.picker-theatre #picker {
 }
 .hub-pane:focus-visible { outline: 4px solid var(--bulb); outline-offset: -4px; }
 
+/* Home: QR codes and noticeboard on the left, Name Picker on the right */
+.home-grid { display: grid; gap: 22px; }
+@media (min-width: 992px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 620px); align-items: start; }
+}
+.join-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+@media (max-width: 767.98px) { .join-strip { grid-template-columns: 1fr; } }
+.join-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 12px 8px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--c);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--ink);
+  cursor: pointer;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.join-card:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); }
+.join-card:focus-visible { outline: 4px solid var(--bulb); outline-offset: 3px; }
+.join-card .qr { flex: none; width: clamp(84px, 14vh, 160px); aspect-ratio: 1; padding: 5px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; }
+.join-card .qr svg { display: block; width: 100%; height: 100%; }
+.join-text { display: grid; gap: 2px; min-width: 0; line-height: 1.15; }
+.join-text strong { font-size: clamp(1.05rem, 1.25vw, 1.4rem); font-weight: 800; }
+.join-text .what { font-size: clamp(.9rem, 1vw, 1.1rem); font-weight: 600; }
+
+/* The compact Name Picker: machine and Spin on show, names open over them */
+.picker-wrap.compact { grid-template-columns: minmax(0, 1fr); position: relative; }
+.picker-wrap.compact .picker-names-col { display: none; }
+.picker-wrap.compact.names-open .picker-names-col { display: block; position: absolute; inset: 0 0 auto; z-index: 140; max-height: 100%; overflow: auto; }
+.picker-names-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.picker-names-head h3 { margin: 0; }
+.picker-go-row { gap: 14px; }
+body.picker-theatre .picker-wrap.compact { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+body.picker-theatre .picker-wrap.compact .picker-names-col { display: block; position: static; max-height: none; }
+body.picker-theatre #picker-names-btn,
+body.picker-theatre #picker-names-done { display: none; }
+@media (max-width: 900px) { body.picker-theatre .picker-wrap.compact { grid-template-columns: 1fr; } }
+
+.games-tiles { max-width: 1180px; width: 100%; margin-inline: auto; }
 .phone-hint { margin: 26px 0 0; text-align: center; font-weight: 800; font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
 .clones-note { margin: 0 0 20px; font-weight: 600; font-size: 1.1rem; }
 .clones-note a, .hub-foot a { color: var(--page-link); }
@@ -228,6 +274,12 @@ body.picker-theatre #picker {
 .nb-card:focus-visible { box-shadow: 0 0 0 5px var(--bulb), 0 7px 0 var(--ink); }
 .nb-emoji { background: #FFF1B8; --pin: var(--sky); }
 .nb-truths { background: #FFD9EC; --pin: var(--teal); }
+.nb-note { background: #E2F7C9; --pin: var(--tomato); }
+.nb-note-text { margin: 14px 0 6px; font-weight: 800; line-height: 1.2; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb-note-text.big { font-size: 2rem; }
+.nb-note-text.mid { font-size: 1.45rem; }
+.nb-note-text.small { font-size: 1.15rem; }
+.nb-drawing { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin: 12px 0 6px; object-fit: contain; background: #fff; border: 3px solid var(--ink); border-radius: 12px; }
 .nb-card h3 { margin: 10px 0 8px; font-size: 1.3rem; line-height: 1.15; }
 .nb-cat { font-size: .85rem; }
 .nb-clue { margin: 12px 0 4px; font-size: clamp(2.6rem, 4vw, 3.4rem); line-height: 1.15; letter-spacing: .06em; text-align: center; word-break: break-word; }
@@ -284,6 +336,10 @@ body.picker-theatre #picker {
 .spotlight .nb-item .num { width: 44px; height: 44px; font-size: 1.3rem; }
 .spotlight .stamp { font-size: clamp(1rem, 2vw, 1.5rem); animation: pop-in .35s cubic-bezier(.2, 1.4, .4, 1) both; }
 .spotlight .nb-hint { font-size: 1.2rem; }
+.spotlight .nb-note-text.big { font-size: clamp(3rem, 8vw, 6rem); }
+.spotlight .nb-note-text.mid { font-size: clamp(2.2rem, 5vw, 4rem); }
+.spotlight .nb-note-text.small { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+.spotlight .nb-drawing { width: auto; max-width: 100%; max-height: 62vh; margin-inline: auto; }
 .spotlight.flipping .spot-body { animation: flip .6s ease both; }
 
 /* ── Name Picker ───────────────────────────────────────────── */
@@ -485,24 +541,30 @@ body.stage-open { overflow: hidden; }
   .tab-content > .hub-pane.active { display: flex; flex-direction: column; }
 
   #games, #activities, #clones { justify-content: safe center; }
-  .games-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .games-tiles .tile { min-height: clamp(260px, 50vh, 470px); }
-  .games-tiles .tile .emoji { font-size: clamp(3.5rem, 8vh, 6rem); }
+  .games-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games-tiles .tile { min-height: clamp(280px, 52vh, 560px); }
+  .games-tiles .tile .emoji { font-size: clamp(4rem, 11vh, 7.5rem); }
+  .games-tiles .tile h3 { font-size: clamp(2rem, 3vw, 3rem); }
+  .games-tiles .tile p { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
   .activity-tiles { flex: 1 1 auto; max-height: 660px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
   .activity-tiles .tile { min-height: 0; }
   .clone-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .clone-tiles .tile { min-height: clamp(240px, 42vh, 380px); }
 
+  /* Home: the board fills the height under the QR codes; the picker column scrolls if it must */
+  .tab-content > #home.active { overflow: hidden; }
+  .home-grid { flex: 1; min-height: 0; align-items: stretch; }
+  .home-board { display: flex; flex-direction: column; min-height: 0; }
   #noticeboard-root { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #noticeboard-root .nb-board { flex: 1; min-height: 0; overflow: auto; }
-
-  .claw-glass { height: clamp(220px, 40vh, 380px); }
-  .picker-list { max-height: clamp(120px, calc(100dvh - 560px), 420px); }
+  .home-picker { min-height: 0; overflow: auto; padding-bottom: 12px; }
+  .claw-glass { height: clamp(200px, 36vh, 380px); }
+  body.picker-theatre .claw-glass { height: clamp(260px, 52vh, 420px); }
 }
 /* A 1080p projector: bigger tiles and type for the back row */
 @media (min-width: 1600px) and (min-height: 900px) {
   .hub-pane { max-width: 1800px; }
-  .games-tiles .tile { min-height: clamp(260px, 58vh, 640px); }
+  .games-tiles .tile { min-height: clamp(280px, 58vh, 660px); }
   .hub-pane .tile h3 { font-size: 2.3rem; }
   .hub-pane .tile p { font-size: 1.3rem; }
   .phone-hint { font-size: 1.6rem; }
