@@ -265,8 +265,13 @@ code bootstrap-clone-forbidden-forrest
 | `flexbox-exercise/` | Flexbox Practice: live-typing exercises, a playground that writes the CSS, and the 🚗 Park the cars game (10 levels) | [/flexbox-exercise/](https://eqc-activities-hub.vercel.app/flexbox-exercise/) |
 | `readme-builder/` | README Builder: tick a checklist, copy an AI prompt that writes a README like the Apple clone's, plus what goes in a great README | [/readme-builder/](https://eqc-activities-hub.vercel.app/readme-builder/) |
 | `icon-lab/` | Icon Lab: how to add icons, how to make them accessible (with a screen reader demo), and the "What's this icon for?" game (Easy/Medium/Hard) | [/icon-lab/](https://eqc-activities-hub.vercel.app/icon-lab/) |
+| `blockchain-lesson/` | **Lesson:** Blockchain Lesson 1, an interactive slide deck (ledgers, hashing, blocks, proof of work) with presenter notes (press N) | [/blockchain-lesson/](https://eqc-activities-hub.vercel.app/blockchain-lesson/) |
+| `color-psychology/` | **Lesson:** Color Psychology in Marketing, a 10-slide deck on why colour in branding is about fit | [/color-psychology/](https://eqc-activities-hub.vercel.app/color-psychology/) |
+| `wireframing/` | **Resource:** what a wireframe is, three real example site maps (PDF), a page wireframe built in HTML, a checklist and free tools | [/wireframing/](https://eqc-activities-hub.vercel.app/wireframing/) |
+| `zoom-backgrounds/` | **Resource:** a ready-made "Please stand by" background, a maker that draws your own at 1920 × 1080, and how to set it in Zoom | [/zoom-backgrounds/](https://eqc-activities-hub.vercel.app/zoom-backgrounds/) |
+| `bootstrap-templates/` | **Resource:** the Bootstrap 5.3 CDN starter page to copy, all 33 official example layouts, and how to make one yours | [/bootstrap-templates/](https://eqc-activities-hub.vercel.app/bootstrap-templates/) |
 
-Each of these used to be a separate repo; its full commit history came across with it.
+The first six used to be separate repos; their full commit history came across with them. The two lessons keep their own look, with the hub's back bar (`assets/hub-nav.css`) on top. The three resource pages use the game-show look plus `assets/resource-page.css`.
 
 ---
 
@@ -295,6 +300,7 @@ flowchart LR
 |---|---|
 | `index.html`, `assets/home.js`, `assets/home.css` | The home page (big screen): Bootstrap tabs, light/dark switch, trainer buttons, game tiles, and mounting the noticeboard, picker and battle. The top of `home.css` explains how Bootstrap and `hub.css` share six class names (`.btn`, `.card`, `.row`, `.modal`, `.modal-backdrop`, `.toast`) |
 | `assets/hub.css` | The shared game-show look every page uses: colours, fonts (Bungee + Baloo 2), chunky buttons, cards, pop-ups |
+| `assets/resource-page.css` | Shared layout for the resource pages: jump pills, card grids, link cards, copy box, checklist |
 | `assets/hub.js` | Shared helpers: safe text (`esc`), trainer PIN, pop-ups, toasts, QR codes, confetti |
 | `assets/sound.js` | Music and sound effects, all generated in the browser with the Web Audio API (no audio files) |
 | `assets/noticeboard.js` | The noticeboard: the QR strip, cards, filters, spotlight, Reveal, Clear board |
@@ -381,6 +387,7 @@ sh tests/run-all.sh
   - Coverage includes every game flow, odd or hostile text, the AI being down, double-taps, refreshing mid-game, re-scanning a QR code, and the real animations.
   - The home page tests check the tabs (clicks, old `/#picker` links, number keys), that the page never scrolls at 1280×720, 1366×768 and 1920×1080, the light/dark switch, and that hub pop-ups, toasts and buttons still work next to Bootstrap.
   - The note tests post a written note and a drawing (with undo) from a phone, and check the board refuses unsafe pictures.
+  - The activity tests open every Activities tile, check all 11 fit a 1280×720 projector, and try each new page (arrow keys in the lessons, the wireframe checklist, the Zoom background download, the Bootstrap gallery filters).
   - Bootstrap comes from the jsDelivr CDN, so the tests fetch it once per run and reuse it.
 
 ### Deploy
@@ -393,7 +400,7 @@ Push to `main` and Vercel deploys it (project **eqc-activities-hub**). Every bra
 
 1. Put the project in a new folder at the repo root.
 2. Use **relative** links inside it (`styles.css`, `images/pic.jpg`), not root links (`/styles.css`), because the project is served from a subfolder.
-3. Add a tile for it in `index.html`.
+3. Add a tile for it in `index.html`, in the Activities tab (`.activity-tiles`). Add `<span class="tag">Lesson</span>` or `Resource` for a corner sticker. Up to 12 tiles fit a 1280×720 projector.
 4. Push to `main`.
 
 ---

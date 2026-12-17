@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 1 — Introduction to Blockchain | EQC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-0: #04130d;
+      --bg-1: #071d14;
+      --bg-2: #0b2719;
+      --bg-3: #103325;
+      --glass: rgba(16, 51, 37, .55);
+      --glass-2: rgba(11, 39, 25, .7);
+      --line: #1d4d36;
+      --line-2: #2a6b4a;
+      --emerald: #10b981;
+      --mint: #34d399;
+      --mint-bright: #6ee7b7;
+      --glow: #00ffa3;
+      --gold: #e8c468;
+      --text: #e9f8ef;
+      --muted: #93b9a6;
+      --danger: #ff6b6b;
+      --warn: #f5c451;
+      --data: #5ed0ff;
+      --hash: #6ee7b7;
+      --prev: #f5c451;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font);
+      font-size: 21px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg-0);
+      position: relative;
+    }
+    /* Animated ambient background */
+    .bg-fx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .bg-fx::before {
+      content: ""; position: absolute; inset: -20%;
+      background:
+        radial-gradient(40% 50% at 15% 20%, rgba(16,185,129,.18), transparent 60%),
+        radial-gradient(45% 55% at 85% 25%, rgba(52,211,153,.12), transparent 60%),
+        radial-gradient(50% 60% at 75% 90%, rgba(0,255,163,.10), transparent 60%),
+        radial-gradient(40% 50% at 10% 85%, rgba(6,78,59,.35), transparent 60%);
+      animation: drift 24s ease-in-out infinite alternate;
+    }
+    .bg-fx .orb {
+      position: absolute; border-radius: 50%; filter: blur(2px);
+      background: radial-gradient(circle at 30% 30%, rgba(110,231,183,.5), rgba(16,185,129,.05));
+      opacity: .25; animation: float 18s ease-in-out infinite;
+    }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(-3%, 2%) scale(1.05); } }
+    @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(20px); } }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+      background-image: linear-gradient(rgba(45,107,74,.08) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(45,107,74,.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 40%, black, transparent 80%);
+    }
+    .app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; gap: 20px;
+      padding: 14px 28px;
+      background: linear-gradient(180deg, rgba(11,39,25,.9), rgba(7,29,20,.65));
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--emerald), #064e3b);
+      display: grid; place-items: center; font-family: var(--display); font-weight: 700;
+      color: #001a10; font-size: 20px; box-shadow: 0 0 22px rgba(16,185,129,.5);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-text .t1 { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: .5px; }
+    .brand-text .t2 { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+    .progress-wrap { flex: 1; display: flex; gap: 5px; align-items: center; }
+    .progress-seg {
+      flex: 1; height: 8px; border-radius: 6px;
+      background: rgba(45,107,74,.25); transition: all .4s; position: relative;
+    }
+    .progress-seg.done { background: linear-gradient(90deg, var(--emerald), var(--mint)); }
+    .progress-seg.current {
+      background: var(--glow);
+      box-shadow: 0 0 12px var(--glow), 0 0 4px var(--glow);
+    }
+    .topbar-btns { display: flex; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font); font-size: 15px; font-weight: 600;
+      padding: 11px 22px; border: 1px solid transparent; border-radius: 10px;
+      cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s;
+      letter-spacing: .2px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #0a8f63);
+      color: #00170e; box-shadow: 0 6px 20px rgba(16,185,129,.35);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 28px rgba(16,185,129,.55); }
+    .btn-secondary { background: var(--glass); color: var(--text); border: 1px solid var(--line-2); backdrop-filter: blur(8px); }
+    .btn-secondary:hover { border-color: var(--mint); }
+    .btn-danger { background: linear-gradient(135deg, #e64c4c, #b73232); color: #fff; box-shadow: 0 6px 18px rgba(255,107,107,.3); }
+    .btn-warn { background: linear-gradient(135deg, var(--warn), #d9a82f); color: #2a1c00; }
+    .btn-accent { background: linear-gradient(135deg, var(--mint), var(--emerald)); color: #00170e; box-shadow: 0 6px 18px rgba(52,211,153,.4); }
+    .btn-sm { font-size: 14px; padding: 9px 16px; }
+
+    /* Layout */
+    .main { flex: 1; display: flex; overflow: hidden; }
+    .slides { flex: 1; position: relative; overflow: hidden; }
+    .slide {
+      position: absolute; inset: 0; padding: 38px 56px 28px;
+      overflow-y: auto; opacity: 0; pointer-events: none;
+      transform: translateY(24px) scale(.99);
+      transition: opacity .5s cubic-bezier(.2,.7,.2,1), transform .5s cubic-bezier(.2,.7,.2,1);
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .slide::-webkit-scrollbar { width: 10px; }
+    .slide::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 8px; }
+
+    .chapter {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--mint); margin-bottom: 14px;
+      padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 30px;
+      background: rgba(16,185,129,.08);
+    }
+    .chapter .num { color: var(--gold); font-weight: 600; }
+
+    .slide h2 {
+      font-family: var(--display); font-size: 44px; line-height: 1.1; margin-bottom: 10px;
+      background: linear-gradient(120deg, #ffffff 10%, var(--mint-bright) 60%, var(--emerald));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -.5px;
+    }
+    .slide h3 { font-family: var(--display); font-size: 24px; color: var(--mint-bright); margin: 22px 0 10px; }
+    .slide p { margin-bottom: 12px; max-width: 940px; color: #d4ecde; }
+    .slide strong { color: var(--mint-bright); font-weight: 600; }
+    .slide em { color: var(--gold); font-style: normal; }
+    .lead { font-size: 23px; color: #eafff4 !important; max-width: 900px; }
+    .meta { color: var(--muted); font-size: 15px; margin-bottom: 18px; font-family: var(--mono); }
+
+    /* Glass cards */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 22px 0; }
+    .card {
+      background: var(--glass); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px; backdrop-filter: blur(10px);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .card h4 { font-family: var(--display); color: var(--mint); margin-bottom: 8px; font-size: 20px; }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-4px); border-color: var(--mint); box-shadow: 0 14px 40px rgba(0,0,0,.4), 0 0 0 1px rgba(52,211,153,.3); }
+    .card.revealed { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16,185,129,.4) inset; }
+
+    /* Bridge (first-principles deduction) */
+    .bridge {
+      margin: 28px 0 8px; padding: 22px 26px; max-width: 940px;
+      background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(6,78,59,.1));
+      border: 1px solid var(--line-2); border-left: 4px solid var(--emerald);
+      border-radius: var(--radius); position: relative; backdrop-filter: blur(8px);
+      box-shadow: 0 0 30px rgba(16,185,129,.12);
+    }
+    .bridge .b-label {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--mint); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .bridge .b-q { font-family: var(--display); font-size: 22px; color: #fff; line-height: 1.35; }
+    .bridge .b-next {
+      margin-top: 12px; font-size: 14px; color: var(--gold); display: flex; align-items: center; gap: 8px;
+    }
+    .bridge .b-next .chev { animation: bob 1.4s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+    /* Focus question (student chat) */
+    .focus-q {
+      background: linear-gradient(135deg, rgba(245,196,81,.12), rgba(245,196,81,.04));
+      border: 1px solid rgba(245,196,81,.4); border-left: 4px solid var(--warn);
+      border-radius: var(--radius); padding: 16px 22px; margin: 20px 0; max-width: 940px;
+      font-size: 19px;
+    }
+    .focus-q strong { color: var(--warn); }
+    .chat-prompt { font-size: 14px; color: var(--warn); margin-top: 8px; font-weight: 600; letter-spacing: .3px; }
+
+    /* Network SVG */
+    .network-viz { display: flex; gap: 48px; justify-content: center; flex-wrap: wrap; margin: 26px 0; }
+    .net-diagram { text-align: center; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 24px; backdrop-filter: blur(8px); }
+    .net-label { font-size: 16px; color: var(--muted); margin-top: 10px; }
+
+    /* Ledger */
+    .ledger-table { width: 100%; max-width: 520px; border-collapse: collapse; margin: 16px 0; font-family: var(--mono); font-size: 16px; }
+    .ledger-table th, .ledger-table td { border: 1px solid var(--line); padding: 11px 16px; text-align: left; }
+    .ledger-table th { background: rgba(16,185,129,.12); color: var(--mint); }
+    .ledger-table tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+
+    /* Distributed nodes */
+    .nodes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 760px; margin: 22px auto; }
+    .node-card {
+      background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 14px; text-align: center; font-size: 14px; transition: all .35s; backdrop-filter: blur(6px);
+    }
+    .node-card.synced { border-color: var(--emerald); box-shadow: 0 0 14px rgba(16,185,129,.25); }
+    .node-card.tampered { border-color: var(--danger); animation: shake .4s; box-shadow: 0 0 16px rgba(255,107,107,.4); }
+    .node-card.mismatch { border-color: var(--danger); background: rgba(255,107,107,.08); }
+    .node-icon { font-size: 22px; }
+    .node-ledger { font-family: var(--mono); font-size: 11px; text-align: left; margin-top: 8px; color: var(--muted); }
+
+    /* Blocks */
+    .block-viz { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; justify-content: center; margin: 22px 0; }
+    .block-box {
+      background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 16px; min-width: 210px; transition: all .35s; backdrop-filter: blur(8px);
+      position: relative;
+    }
+    .block-box.broken { border-color: var(--danger); box-shadow: 0 0 20px rgba(255,107,107,.35); }
+    .block-box.valid { border-color: var(--emerald); box-shadow: 0 0 16px rgba(16,185,129,.22); }
+    .block-title { font-family: var(--display); font-weight: 700; color: var(--mint-bright); margin-bottom: 8px; }
+    .block-field { font-size: 12px; padding: 6px 10px; margin: 5px 0; border-radius: 7px; font-family: var(--mono); }
+    .field-data { background: rgba(94,208,255,.12); color: var(--data); }
+    .field-hash { background: rgba(110,231,183,.14); color: var(--hash); }
+    .field-prev { background: rgba(245,196,81,.12); color: var(--prev); }
+    .field-meta { background: rgba(147,185,166,.1); color: var(--muted); }
+    .chain-arrow { font-size: 30px; color: var(--emerald); align-self: center; text-shadow: 0 0 10px rgba(16,185,129,.6); }
+
+    /* Block showpiece (static concept visual) */
+    .block-showpiece { display: flex; justify-content: center; margin: 26px 0; }
+    .bsp-block {
+      position: relative; width: 420px; max-width: 100%; padding: 22px 24px;
+      background: linear-gradient(160deg, rgba(16,51,37,.85), rgba(7,29,20,.92));
+      border: 1px solid var(--line-2); border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(52,211,153,.15) inset;
+      overflow: hidden; animation: fadeUp .6s both;
+    }
+    .bsp-glow {
+      position: absolute; inset: -40% 30% auto -10%; height: 160px;
+      background: radial-gradient(closest-side, rgba(0,255,163,.22), transparent 70%);
+      filter: blur(6px); pointer-events: none; animation: float 9s ease-in-out infinite;
+    }
+    .bsp-header { display: flex; justify-content: space-between; align-items: center; position: relative; }
+    .bsp-name { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--mint-bright); }
+    .bsp-seal {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--gold);
+      border: 1px solid rgba(232,196,104,.4); border-radius: 30px; padding: 4px 12px; background: rgba(232,196,104,.08);
+    }
+    .bsp-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+    .bsp-txs { display: flex; flex-direction: column; gap: 8px; }
+    .bsp-tx {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 15px; color: var(--data);
+      background: rgba(94,208,255,.1); border: 1px solid rgba(94,208,255,.22);
+      border-radius: 9px; padding: 9px 14px;
+    }
+    .bsp-tx .bsp-amt { color: var(--mint-bright); font-weight: 600; }
+    .bsp-hash {
+      margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-2);
+      font-family: var(--mono); font-size: 13px; color: var(--hash); word-break: break-word;
+    }
+    .bsp-hash .bsp-hkey { color: var(--mint); font-weight: 600; margin-right: 6px; }
+    .bsp-hash .bsp-hnote { color: var(--muted); }
+
+    /* Block builder (new activity) */
+    .builder-stage { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; max-width: 960px; }
+    @media (max-width: 900px) { .builder-stage { grid-template-columns: 1fr; } }
+    .builder-block {
+      background: var(--glass-2); border: 2px dashed var(--line-2); border-radius: var(--radius);
+      padding: 20px; min-height: 220px; backdrop-filter: blur(8px);
+    }
+    .builder-block.complete { border-style: solid; border-color: var(--emerald); box-shadow: 0 0 26px rgba(16,185,129,.3); }
+    .builder-field {
+      opacity: 0; transform: translateY(8px); transition: all .4s;
+      background: rgba(16,185,129,.08); border: 1px solid var(--line);
+      border-radius: 9px; padding: 10px 14px; margin: 8px 0; font-family: var(--mono); font-size: 14px;
+    }
+    .builder-field.show { opacity: 1; transform: translateY(0); }
+    .builder-field .bf-key { color: var(--mint-bright); font-weight: 600; }
+    .builder-field .bf-why { display: block; font-family: var(--font); font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .builder-questions { display: flex; flex-direction: column; gap: 10px; }
+    .builder-q {
+      background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 14px 16px; cursor: pointer; transition: all .25s; backdrop-filter: blur(6px);
+    }
+    .builder-q:hover { border-color: var(--mint); transform: translateX(4px); }
+    .builder-q.answered { border-color: var(--emerald); opacity: .55; pointer-events: none; }
+    .builder-q .bq-q { font-weight: 600; color: var(--text); }
+    .builder-q .bq-a { font-size: 14px; color: var(--mint); margin-top: 4px; display: none; }
+    .builder-q.answered .bq-a { display: block; }
+
+    /* Stepper */
+    .stepper { display: flex; gap: 4px; margin: 24px 0; flex-wrap: wrap; }
+    .step {
+      flex: 1; min-width: 130px; text-align: center; padding: 16px 10px;
+      background: var(--glass); border: 1px solid var(--line); border-radius: 10px;
+      font-size: 15px; cursor: pointer; transition: all .3s; backdrop-filter: blur(6px);
+    }
+    .step.active { background: rgba(16,185,129,.18); border-color: var(--emerald); color: var(--mint-bright); font-weight: 700; box-shadow: 0 0 16px rgba(16,185,129,.3); }
+    .step.done { border-color: var(--line-2); }
+    .step-detail { background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-top: 16px; min-height: 90px; backdrop-filter: blur(8px); }
+
+    /* Transaction lifecycle (interactive) */
+    .txlife-stepper { display: flex; gap: 4px; margin: 18px 0 6px; flex-wrap: wrap; }
+    .txl-step {
+      flex: 1; min-width: 96px; text-align: center; padding: 9px 6px; font-size: 13px;
+      background: var(--glass); border: 1px solid var(--line); border-radius: 9px; cursor: pointer;
+      transition: all .3s; backdrop-filter: blur(6px); color: var(--muted); font-family: var(--mono);
+    }
+    .txl-step.done { border-color: var(--line-2); color: var(--text); }
+    .txl-step.active { background: rgba(16,185,129,.18); border-color: var(--emerald); color: var(--mint-bright); font-weight: 700; box-shadow: 0 0 14px rgba(16,185,129,.3); }
+    .txlife-stage {
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: stretch;
+      background: var(--glass-2); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; margin: 8px 0; max-width: 1040px; backdrop-filter: blur(8px);
+    }
+    @media (max-width: 880px) { .txlife-stage { grid-template-columns: 1fr; } }
+    #txLifeSvg { width: 100%; height: auto; max-height: 360px; display: block; }
+    .txlife-panel {
+      background: rgba(4,19,13,.45); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 16px 18px; min-height: 200px; overflow: hidden;
+    }
+    .txlife-panel.flash { animation: fadeUp .4s both; }
+    .txl-head { font-family: var(--display); font-size: 19px; color: var(--mint-bright); margin-bottom: 6px; }
+    .txl-note { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+    .txl-chip {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(94,208,255,.1); border: 1px solid rgba(94,208,255,.22);
+      border-radius: 9px; padding: 9px 13px; margin: 7px 0; font-family: var(--mono); font-size: 14px;
+      color: var(--data); animation: fadeUp .45s both;
+    }
+    .txl-chip.pending { background: rgba(245,196,81,.1); border-color: rgba(245,196,81,.3); color: var(--prev); }
+    .txl-chip.verified { background: rgba(16,185,129,.12); border-color: var(--line-2); color: var(--mint-bright); }
+    .txl-route { flex: 1; } .txl-route .txl-arrow { color: var(--emerald); }
+    .txl-amt { font-weight: 700; color: var(--mint-bright); }
+    .txl-tag { font-family: var(--font); font-size: 11px; padding: 2px 8px; border-radius: 20px; background: rgba(110,231,183,.14); color: var(--mint); }
+    .txl-tag.warn { background: rgba(245,196,81,.14); color: var(--warn); }
+    .txl-tag.ok { background: rgba(16,185,129,.2); color: var(--mint-bright); }
+    .txl-pool { border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: 8px 12px; background: rgba(245,196,81,.04); }
+    .txl-mine { font-family: var(--mono); margin-top: 6px; }
+    .txl-mine-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; margin: 7px 0; background: rgba(6,78,59,.3); border: 1px solid var(--line); border-radius: 9px; }
+    .txl-mine-row span { color: var(--muted); font-size: 13px; }
+    .txl-mine-row b { color: var(--mint-bright); font-size: 18px; }
+    .txl-mine-row code { background: none; color: var(--muted); font-size: 13px; word-break: break-all; }
+    .txl-mine-status { margin-top: 8px; color: var(--hash); font-size: 14px; }
+    .txl-consensus { display: flex; flex-wrap: wrap; gap: 8px; }
+    .txl-vote { font-family: var(--mono); font-size: 13px; padding: 6px 11px; border-radius: 20px; background: rgba(16,185,129,.14); border: 1px solid var(--line-2); color: var(--mint-bright); animation: fadeUp .4s both; }
+    .txl-block { border: 1px solid var(--emerald); border-radius: var(--radius-sm); padding: 12px 14px; background: rgba(16,185,129,.08); box-shadow: 0 0 18px rgba(16,185,129,.2); }
+    .txl-bx { font-family: var(--mono); font-size: 14px; color: var(--data); padding: 5px 0; }
+    .txl-bx b { color: var(--mint-bright); }
+    .txl-bmeta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .txl-bmeta.hash { color: var(--hash); } .txl-bmeta.prev { color: var(--prev); }
+    .txl-done { margin-top: 10px; font-family: var(--display); font-size: 18px; color: var(--mint-bright); padding: 12px; text-align: center; border: 1px solid var(--emerald); border-radius: var(--radius-sm); background: rgba(16,185,129,.12); }
+    .txlife-caption { font-size: 16px; color: #d4ecde; margin: 4px 0 8px; max-width: 1040px; min-height: 48px; }
+    .txlife-caption strong { color: var(--mint-bright); }
+
+    /* Hash playground */
+    .mono { font-family: var(--mono); font-size: 15px; word-break: break-all; }
+    .hash-out {
+      background: rgba(6,78,59,.35); border: 1px solid var(--hash); color: var(--hash);
+      padding: 14px 18px; border-radius: var(--radius-sm); margin: 14px 0; box-shadow: 0 0 18px rgba(16,185,129,.15) inset;
+    }
+    input[type="text"], textarea, select {
+      font-family: var(--mono); font-size: 17px; padding: 13px 18px; border-radius: 11px;
+      border: 1px solid var(--line-2); background: rgba(4,19,13,.6); color: var(--text);
+      width: 100%; max-width: 620px; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    input[type="text"]:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(52,211,153,.15); }
+    input[type="range"] { accent-color: var(--emerald); }
+
+    /* Match game */
+    .match-game { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 760px; }
+    .match-item { padding: 14px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; text-align: center; font-size: 16px; transition: all .25s; backdrop-filter: blur(6px); }
+    .match-item:hover { border-color: var(--mint); }
+    .match-item.selected { border-color: var(--gold); background: rgba(232,196,104,.12); }
+
+    /* Terminology */
+    .term-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 860px; }
+    .term-row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; }
+    .term-word { font-family: var(--display); font-weight: 600; color: var(--mint); cursor: pointer; }
+    .term-def { cursor: pointer; padding: 12px 14px; background: var(--glass); border: 1px solid var(--line); border-radius: 10px; margin: 4px 0; transition: all .25s; }
+    .term-def:hover { border-color: var(--mint); }
+
+    /* Demo cards */
+    .demo-hero {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+      font-family: var(--mono); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+    }
+    .demo-link-card {
+      background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(6,78,59,.18));
+      border: 1px solid var(--line-2); border-radius: var(--radius);
+      padding: 26px; margin: 16px 0; max-width: 680px; backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(16,185,129,.1);
+    }
+    .demo-link-card a { color: var(--mint-bright); font-size: 19px; text-decoration: none; word-break: break-all; font-family: var(--mono); }
+    .demo-link-card a:hover { text-decoration: underline; }
+    .demo-link-card .open-btn { margin-top: 14px; display: inline-block; }
+
+    /* Code */
+    .code-panel {
+      background: rgba(4,19,13,.75); border: 1px solid var(--line-2); border-radius: var(--radius);
+      padding: 20px; overflow: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.65;
+      max-height: 380px; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    }
+    .code-panel .kw { color: #c792ea; }
+    .code-panel .str { color: var(--mint-bright); }
+    .code-panel .fn { color: var(--data); }
+    .code-panel .cm { color: var(--muted); }
+    .code-bridge { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; max-width: 1100px; }
+    @media (max-width: 960px) { .code-bridge { grid-template-columns: 1fr; } }
+    .checkbox-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 17px; }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: var(--emerald); }
+
+    /* Quiz */
+    .quiz-q { margin: 18px 0; padding: 18px 20px; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(8px); }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .quiz-opt { padding: 12px 16px; background: rgba(4,19,13,.5); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; text-align: left; font-size: 17px; transition: all .2s; }
+    .quiz-opt:hover { border-color: var(--mint); }
+    .quiz-opt.correct { border-color: var(--emerald); background: rgba(16,185,129,.14); }
+    .quiz-opt.incorrect { border-color: var(--danger); background: rgba(255,107,107,.12); }
+    .quiz-score { font-family: var(--display); font-size: 30px; color: var(--mint-bright); margin: 18px 0; }
+
+    /* Misc */
+    .controls-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    .slider-row { display: flex; align-items: center; gap: 16px; margin: 14px 0; flex-wrap: wrap; }
+    .slider-row input[type="range"] { width: 220px; }
+    .mining-status { font-family: var(--mono); font-size: 15px; color: var(--hash); margin: 12px 0; min-height: 48px; }
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 980px; }
+    .pros-col h4 { color: var(--mint); } .cons-col h4 { color: var(--danger); }
+    .pros-col li, .cons-col li { margin: 9px 0 9px 22px; font-size: 17px; color: #d4ecde; }
+    .reminder { font-size: 15px; color: var(--muted); font-style: italic; margin-top: 26px; }
+    .break-timer { font-family: var(--mono); font-size: 84px; color: var(--mint-bright); text-align: center; margin: 30px 0; text-shadow: 0 0 30px rgba(52,211,153,.4); }
+    code { background: rgba(16,185,129,.14); color: var(--mint-bright); padding: 2px 7px; border-radius: 5px; font-family: var(--mono); font-size: .9em; }
+
+    /* Title hero */
+    .title-hero { text-align: center; padding: 30px 0 10px; }
+    .title-hero .eyebrow { font-family: var(--mono); letter-spacing: 4px; text-transform: uppercase; color: var(--mint); font-size: 15px; margin-bottom: 18px; }
+    .title-hero h2 { font-size: 64px; margin: 0 auto 14px; }
+    .title-hero .sub { font-size: 22px; color: var(--muted); }
+    .hero-chain { display: flex; justify-content: center; gap: 6px; margin: 30px 0; }
+    .hero-chain .hc { width: 60px; height: 60px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 26px; animation: hcpulse 3s ease-in-out infinite; }
+    .hero-chain .hc:nth-child(2) { animation-delay: .4s; } .hero-chain .hc:nth-child(3) { animation-delay: .8s; }
+    .hero-chain .hclink { align-self: center; color: var(--emerald); font-size: 24px; }
+    @keyframes hcpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.0); border-color: var(--line-2); } 50% { box-shadow: 0 0 22px rgba(16,185,129,.4); border-color: var(--mint); } }
+
+    /* Notes panel */
+    .notes-panel {
+      width: 380px; background: linear-gradient(180deg, rgba(7,29,20,.96), rgba(4,19,13,.96));
+      border-left: 1px solid var(--line-2); padding: 24px; overflow-y: auto; display: none; flex-shrink: 0;
+      font-size: 15px; line-height: 1.65; backdrop-filter: blur(16px);
+    }
+    .notes-panel.open { display: block; }
+    .notes-panel h3 { font-family: var(--display); color: var(--mint-bright); font-size: 19px; margin-bottom: 6px; }
+    .notes-panel .n-time { font-family: var(--mono); font-size: 13px; color: var(--gold); margin-bottom: 16px; }
+    .note-block { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(45,107,74,.25); }
+    .note-label { color: var(--mint); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    .note-block.say { color: #e9f8ef; }
+    .note-block ul { margin: 2px 0 0 18px; padding: 0; }
+    .note-block li { margin-bottom: 6px; }
+    .note-block.demo a { color: var(--mint-bright); word-break: break-all; }
+
+    /* Footer */
+    .nav-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 40px; background: linear-gradient(0deg, rgba(11,39,25,.9), rgba(7,29,20,.6));
+      border-top: 1px solid var(--line); flex-shrink: 0; backdrop-filter: blur(14px);
+    }
+    .slide-counter { color: var(--muted); font-size: 15px; font-family: var(--mono); }
+    .slide-counter b { color: var(--mint-bright); }
+
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .fade-up { animation: fadeUp .6s both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- EQC Activities Hub: the back-to-hub bar on top; the lesson fills the rest of the screen -->
+  <link rel="stylesheet" href="../assets/hub-nav.css">
+  <style>
+    body { display: flex; flex-direction: column; }
+    .hub-nav { flex: none; }
+    .app { flex: 1; min-height: 0; height: auto; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav" aria-label="EQC Activities Hub" style="--hub-nav-gap: 0;">
+    <a class="hub-nav-btn hub-nav-back" href="../#activities">← Activities Hub</a>
+    <span class="hub-nav-title">⛓️ Blockchain · Lesson 1</span>
+  </nav>
+  <div class="bg-fx" id="bgFx"></div>
+  <div class="grid-overlay"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">E</div>
+        <div class="brand-text">
+          <span class="t1">Blockchain</span>
+          <span class="t2">Subject 4 · Lesson 1</span>
+        </div>
+      </div>
+      <div class="progress-wrap" id="progressBar"></div>
+      <div class="topbar-btns">
+        <button class="btn btn-secondary btn-sm" id="notesBtn" title="Toggle presenter notes (N)">Presenter Notes</button>
+      </div>
+    </header>
+    <div class="main">
+      <div class="slides" id="slidesContainer"></div>
+      <aside class="notes-panel" id="notesPanel"></aside>
+    </div>
+    <footer class="nav-footer">
+      <button class="btn btn-secondary" id="prevBtn">← Previous</button>
+      <span class="slide-counter" id="slideCounter"></span>
+      <button class="btn btn-primary" id="nextBtn">Next →</button>
+    </footer>
+  </div>
+<script>
+const TOTAL = 23;
+
+const PRESENTER_NOTES = [
+  {
+    time: "5 min", chapter: "Hook",
+    say: "<ul><li>Set the frame: today we don't memorise a definition — we REBUILD blockchain from scratch.</li><li>Every feature exists to solve a specific problem; by the end they'll have derived each piece themselves.</li><li>Reassure the nervous: there's real code at the end, but it's short and we build up slowly.</li><li>This is Subject 4 — connects to both Lesson 4 assessments (the Orange design doc + a working Node.js blockchain).</li></ul>",
+    ask: "<ul><li>Warm-up: \"In one or two words, what comes to mind when you hear 'crypto' or 'blockchain'?\"</li><li>Read 4–5 answers aloud. Don't correct anything yet — you'll revisit misconceptions (especially 'blockchain = Bitcoin') later.</li></ul>",
+    bridge: "We start with the oldest problem in record-keeping: trust.",
+    assessment: "Frame the whole lesson as building toward the 'Blockchain in Practice' coding assessment and the 'Design a Blockchain Solution' written task."
+  },
+  {
+    time: "12 min", chapter: "The Problem",
+    say: "<ul><li>When you tap your card you verify nothing — you trust the bank's central ledger to be honest and online.</li><li>That authority can freeze accounts, reverse payments, charge fees, make mistakes, or go offline.</li><li>Locked-filing-cabinet metaphor: ONE organisation owns the cabinet and the only key.</li><li>Make them feel the discomfort of a single point of control AND failure. Keep the bank-hub SVG on screen.</li></ul>",
+    ask: "<ul><li>Focus question: \"When you tap your card, who actually checks you have the money — and what happens if they get it wrong or go down?\"</li><li>Collect a few answers and validate them.</li></ul>",
+    bridge: "If a single boss is the weakness, the natural question is: could we keep trustworthy records with NO single boss at all? That hint points straight to decentralisation.",
+    assessment: "This 'why remove the middleman' reasoning is exactly what Q1-Q2 of the Orange design assessment asks for (fraud, mismanagement, lack of transparency)."
+  },
+  {
+    time: "12 min", chapter: "The Big Idea",
+    say: "<ul><li>Reveal the answer they reasoned toward: instead of one master copy, give EVERYONE an identical copy.</li><li>No single owner, no single point of failure. Walk the peer-to-peer mesh — every node connects to others.</li><li>New superpower: to fake a record you'd have to change the majority of all copies at once — enormously hard.</li><li>Plant the word 'consensus' lightly (the network agreeing) — we'll earn it properly later.</li></ul>",
+    ask: "<ul><li>Quick poll: \"If 1000 people each hold the same record book and one scribbles a fake entry, will the group believe them? Why not?\"</li></ul>",
+    bridge: "Everyone agreed the copy is shared. That forces a very practical question: what exactly is written inside this shared record?",
+    assessment: "Decentralisation + transparency are two of the four pillars students must name; they also justify the platform choice in Q10."
+  },
+  {
+    time: "12 min", chapter: "Designing the Record",
+    say: "<ul><li>Design the ledger's CONTENTS from first principles: a ledger is just an ordered list of transactions (who sent what to whom).</li><li>Build it live — Bec starts with $10; add Bec→Emma and Emma→Els; balances recompute.</li><li>The data is the whole point; everything we add later (hashes, nonces) exists only to PROTECT it.</li><li>Tie to code: each row is an object {sender, receiver, amount} — the exact shape used in createBlock.js.</li></ul>",
+    ask: "<ul><li>Focus question: \"What's the next sensible transaction given the balances? And what would an impossible one look like?\"</li><li>Let students drive — you click to add theirs. If someone proposes spending money they don't have, pause on it (perfect lead-in).</li></ul>",
+    bridge: "Everyone holds an identical copy of these transactions. So what stops a dishonest person from quietly editing THEIR copy to give themselves more money?",
+    assessment: "The {sender, receiver, amount} object maps directly to the data field of the Block class in createBlock.js and the transactions array in the assessment's blockchain.js."
+  },
+  {
+    time: "12 min", chapter: "The Cheating Problem",
+    say: "<ul><li>Click 'Broadcast' so all six nodes (one per student: Bec, Chris, Emma, Els, Tonis, Lily) hold the same ledger — all green.</li><li>Click 'Tamper Emma's copy' — it disagrees with everyone else and lights up red.</li><li>Key point: the majority still agree, so the network simply rejects the odd one out.</li><li>In their terms: \"Bec can't claim $1000 — everyone saw she started with $10.\" Detection by comparison.</li></ul>",
+    ask: "<ul><li>Focus question: \"How many copies would a cheater need to change to actually get away with it?\" (more than half — seed of the 51% idea)</li><li>Also: \"Can one person secretly rewrite history here? What gives them away?\"</li></ul>",
+    bridge: "Detection works, but comparing entire giant ledgers line-by-line is painfully slow. Could we shrink each record down to a tiny unique 'fingerprint' that instantly reveals if even one character changed?",
+    assessment: "This tamper-detection intuition is exactly what isChainValid() automates in the assessment, and the maintenance test in Q7 (valid = true, tampered = false)."
+  },
+  {
+    time: "15 min", chapter: "The Fingerprint",
+    say: "<ul><li>Introduce hashing as the answer to 'tiny unique fingerprint': any input → a fixed-length string.</li><li>Same input → same hash; the slightest change → a completely different one (the avalanche effect).</li><li>Type in the Hash Playground live so they SEE the output change on every keystroke, then hit Avalanche.</li><li>Three properties: deterministic, fixed-length, practically impossible to reverse. This is SHA-256 — the algorithm in their code.</li></ul>",
+    ask: "<ul><li>Focus question: \"If I change just ONE letter in the data, how much of the hash changes?\"</li><li>Have them predict before you hit Avalanche, then reveal.</li></ul>",
+    bridge: "A fingerprint catches a change in ONE record. But our ledger is many records in a specific ORDER — how do we lock that order so nothing can be inserted, deleted, or reshuffled unnoticed?",
+    assessment: "This is generateHash()/calculateHash() — SHA-256 over the block's data. Tell them the browser uses Web Crypto; in VS Code they'll use Node's crypto module — same algorithm."
+  },
+  {
+    time: "8 min", chapter: "Sealing Records",
+    say: "<ul><li>One fingerprint protects one record — but our ledger is many records in a fixed order.</li><li>So BUNDLE a batch of records into a sealed container called a BLOCK and take ONE hash over the whole bundle.</li><li>Walk the showpiece: multiple real transactions (Emma→Chris, Tonis→Lily, Bec→Els) and a single block hash beneath.</li><li>Key insight: you can't insert, delete, or reshuffle a record without changing the block's hash and breaking the seal.</li><li>Don't introduce previous-hash or chaining yet — that's deliberately the next question. This slide just establishes WHAT a block is.</li></ul>",
+    ask: "<ul><li>Focus question (do NOT answer it here): \"A ledger keeps growing into many blocks — why would we want to LINK the blocks together into a chain? What problem does chaining solve?\"</li><li>Collect a few theories; you'll pay them off when you build the chain.</li></ul>",
+    bridge: "We can seal one bundle of records. The natural next question: what fields does a block actually need so the seal works and it knows its place in line? That's what we derive next.",
+    assessment: "The 'bundle of records' is the data/transactions array of the Block class; the single block hash is generateHash() over that data — exactly the createBlock.js structure."
+  },
+  {
+    time: "14 min", chapter: "Designing a Block",
+    say: "<ul><li>The heart of the first-principles build — DERIVE the block, don't hand over a diagram.</li><li>Click each question to reveal the field it forces into existence: position → Block ID/index; the records → Data/transactions; tamper-evident fingerprint → Hash; when → Timestamp; connect to the block before → Previous Hash.</li><li>Nonce is foreshadowed; it's fully justified two slides later under mining.</li><li>Go slowly — let students predict each field before you reveal it.</li></ul>",
+    ask: "<ul><li>For each question, take a chat guess first: \"What would we need so a block knows its place / proves it wasn't changed / points to the one before it?\"</li><li>Reward correct guesses by name.</li></ul>",
+    bridge: "Each block is sealed on its own — but the blocks still just sit in a loose pile. If someone deleted or swapped a whole block, nothing else would notice. How could we make every block DEPEND on the one before it, so that altering any block visibly breaks all the blocks after it? (Answer: store the previous block's hash inside each block — tampering one block changes its hash and breaks the chain.)",
+    assessment: "These fields ARE the Block class constructor in createBlock.js: id, data, prevHash, timeStamp, hash. The expanded assessment version adds index, nonce and transactions."
+  },
+  {
+    time: "14 min", chapter: "Building the Chain",
+    say: "<ul><li>Punchline of the lesson: each block stores the PREVIOUS block's hash — turning a pile of blocks into a chain with locked order.</li><li>Show the three-block visual, then click 'Tamper with Block 1'.</li><li>Its data changes → its hash changes → Block 2's stored 'previous hash' no longer matches → the break ripples down (red 'LINK BROKEN' badges).</li><li>This is immutability: you can add to the end, but you can't quietly rewrite the past. Let students predict the ripple first.</li></ul>",
+    ask: "<ul><li>Focus question BEFORE clicking: \"If I edit Block 1, which blocks break and why?\"</li><li>Then click and confirm their prediction together.</li></ul>",
+    bridge: "Tampering breaks the links — but a fast computer could just recompute every hash in milliseconds and repair the chain. How do we make rewriting history painfully, deliberately expensive?",
+    assessment: "This previousHash linkage and the cascading break is precisely what isChainValid() checks (current.previousHash === previous.hash) and the Q7 tamper test."
+  },
+  {
+    time: "10 min", chapter: "See It Live", demo: "https://andersbrownworth.com/blockchain/block  |  https://andersbrownworth.com/blockchain/blockchain",
+    say: "<ul><li>Two Anders Brownworth tabs. Open the 'Block' demo: a single block with a nonce and a 'Mine' button — invalid until mined.</li><li>Then the 'Blockchain' demo (multiple linked blocks): edit an early block and watch every later block turn red.</li><li>Same idea as our built-in demo, on a richer canvas — it makes the ripple unforgettable.</li></ul>",
+    ask: "<ul><li>Before editing, predict: \"How far down will the damage spread if I change block 2?\" Reveal and discuss.</li></ul>",
+    bridge: "You just saw that recomputing hashes is instant for a computer. So the obvious next question: how do we slow an attacker down on purpose?",
+    assessment: "The 'Mine' button here is Proof of Work — the mineBlock(difficulty) method students must implement for Q3 of the practical assessment."
+  },
+  {
+    time: "20 min", chapter: "Break",
+    say: "<ul><li>Mid-lesson break — start the on-screen 20-minute timer so students know when to return.</li><li>Encourage them to stand, stretch, grab water.</li><li>Help anyone behind on the VS Code setup privately. Re-state the return time in chat.</li></ul>",
+    ask: "<ul><li>Drop the return time in chat (e.g. 'Back at HH:MM'). Optional: leave the timer shared so latecomers self-pace.</li></ul>",
+    bridge: "When we return, we motivate mining from first principles before we touch the nonce: why does adding a block need to cost anything at all?",
+    assessment: ""
+  },
+  {
+    time: "8 min", chapter: "Why Mining?",
+    say: "<ul><li>Before showing HOW mining works, make students FEEL why it must exist.</li><li>Uncomfortable truth: right now anyone could append a block instantly and for free.</li><li>SPAM: free blocks → the chain drowns in junk.</li><li>CHEAP REWRITES: if re-hashing is instant and free, an attacker recomputes every block and rewrites history — 'immutability' is worthless without a cost.</li><li>NO SKIN IN THE GAME: if lying costs nothing, there's no downside to lying.</li><li>Thesis: make adding a block deliberately EXPENSIVE — slow, electricity-hungry work we call mining. Costly to add = costly to fake. Don't reveal the nonce yet.</li></ul>",
+    ask: "<ul><li>Focus question: \"If adding a block were instant and free, what's the first thing a bad actor would do?\"</li><li>Steer them toward spam and cheaply rewriting history — they're deriving the need for Proof of Work themselves.</li></ul>",
+    bridge: "If a block must be expensive, three new questions appear: HOW expensive, WHO pays for it, and WHO actually does the work? We answer all three next.",
+    assessment: "This 'why must it be costly' reasoning is the justification students give in Q3 for using Proof of Work, and feeds the security argument in the Orange design task."
+  },
+  {
+    time: "10 min", chapter: "Roles & Difficulty",
+    say: "<ul><li>Answer the four questions raised by 'make it costly'.</li><li>DIFFICULTY TUNABLE: too easy → blocks too fast (spam, cheap rewrites); too hard → no blocks ever get added. Goal is a steady block rate, so difficulty must be adjustable.</li><li>WHO TUNES IT: nobody — the PROTOCOL auto-adjusts based on how fast recent blocks were found (Bitcoin retargets ~every two weeks for a ~10-minute block time).</li><li>WHY MINE: block reward + transaction fees — miners get PAID, which makes spending real electricity on honest mining worthwhile.</li><li>NODES VS MINERS: every miner is a node, but not every node mines. Nodes store/verify/relay; miners also compete to create blocks. Draw a big circle (nodes) with a smaller circle inside (miners).</li></ul>",
+    ask: "<ul><li>Focus question: \"What goes wrong if the difficulty could NEVER change?\" Push BOTH directions — too easy (spam, insecure) and too hard (no blocks).</li><li>Then: \"Who should be allowed to change it?\" → reveal the answer is nobody; the protocol does it automatically.</li></ul>",
+    bridge: "Now we know WHY mining must be costly and WHO does it and gets paid. Time to actually do the work: how does a miner force a hash to behave and earn the right to add a block?",
+    assessment: "Nodes-vs-miners and difficulty are conceptual marks in the written task; the difficulty parameter is the exact value students pass to mineBlock(difficulty) in the practical."
+  },
+  {
+    time: "12 min", chapter: "Making Cheating Expensive",
+    say: "<ul><li>Justify the nonce. Rule: a block's hash isn't acceptable unless it starts with a certain number of zeros.</li><li>You can't choose a hash directly, so miners repeatedly change one number — the NONCE — and re-hash until they get lucky.</li><li>Run the Mini Miner at difficulty 2, then 3; watch the nonce climb and the time grow.</li><li>Point: finding a valid hash is slow and costly, so rewriting old blocks (re-mining all of them) is practically impossible. THIS is why the nonce field existed.</li></ul>",
+    ask: "<ul><li>Prediction before raising difficulty: \"3 leading zeros instead of 2 — a little longer or a LOT longer?\" (a lot — roughly 16× per extra zero)</li><li>Then run it and show.</li></ul>",
+    bridge: "We can make ONE block costly. But thousands of miners are racing at once — when two of them find a valid block at nearly the same moment, who decides which one becomes the real chain?",
+    assessment: "This is mineBlock(difficulty) — the while-loop that increments nonce until hash.startsWith('0'.repeat(difficulty)). Core of assessment Q3."
+  },
+  {
+    time: "10 min", chapter: "Who Decides?",
+    say: "<ul><li>Consensus = the rule the network uses to agree on truth.</li><li>Tie to roles: miners COMPETE to create a block, but every NODE independently re-checks the result; consensus settles all nodes on one shared chain — including picking a winner when two valid blocks appear at once (follow the longest valid chain).</li><li>Proof of Work: compete by burning computing power; first to find a valid hash wins (Bitcoin); difficulty auto-adjusts.</li><li>Proof of Stake: validators lock up ('stake') their own crypto for a chance to add the block, and lose it if they cheat (modern Ethereum) — far less energy.</li><li>Keep it conceptual; the assessment only needs PoW, but knowing both shows understanding.</li></ul>",
+    ask: "<ul><li>Quick poll: \"Which sounds more eco-friendly — Proof of Work or Proof of Stake?\" Then ask WHY, to check they understood the energy difference.</li></ul>",
+    bridge: "We now hold every puzzle piece. Let's trace REAL transactions between Bec, Chris, Emma, Els, Tonis and Lily through the whole system, start to finish — with the class playing the wallets.",
+    assessment: "Q3 asks which consensus mechanism they implemented and how — they should be able to say 'Proof of Work, via mineBlock'."
+  },
+  {
+    time: "14 min", chapter: "Putting It Together",
+    say: "<ul><li>Big synthesis — make it LOUD and participatory; the six wallets on screen are the students.</li><li>Use 'Next stage' to advance all seven stages and have the room act each out.</li><li>1 Transactions: three signed transfers animate — Emma→Chris $5, Tonis→Lily $3, Bec→Els $2.</li><li>2 Mempool: unconfirmed, waiting in the pool.</li><li>3 Verify: nodes check balances and signatures and tick each one.</li><li>4 Mine: a miner hunts for a nonce — the counter spins until a hash with leading zeros appears.</li><li>5 Consensus: all six nodes re-check and agree.</li><li>6 Block: the verified transactions are sealed into a block with hash, prevHash and the winning nonce.</li><li>7 Broadcast: the block propagates to every wallet; the transactions are now permanent.</li><li>At each stage, ask the class which earlier concept it uses.</li></ul>",
+    ask: "<ul><li>Drive it verbally — call students by name. S1: \"Emma, who do you want to pay and how much?\" S3: \"Class, VERIFY Tonis's transaction — does he have the funds? Yes or no.\" S4: \"Lily, you're the miner — call out when the block is FOUND.\" S5: \"Everyone who agrees, type a checkmark.\" S7: \"Bec, has the block reached YOUR copy?\"</li><li>Keep the energy up — this is the payoff of the whole lesson.</li></ul>",
+    bridge: "This all worked for sending money between our six wallets. But is a blockchain ONLY good for cryptocurrency?",
+    assessment: "This end-to-end flow is the narrative students reuse in Q2 of the design assessment ('how does the solution work'); the verify/mine/consensus stages map onto isChainValid() and mineBlock()."
+  },
+  {
+    time: "10 min", chapter: "See It Live", demo: "https://www.blockchain.com/explorer",
+    say: "<ul><li>Bring it into the real world: open blockchain.com/explorer and show the live Bitcoin chain.</li><li>Point out the latest block height, the transactions inside a block, real hash values, and timestamps.</li><li>The abstract diagram we built all session is running globally, right now, with real money.</li><li>Click into a block and find the same fields we designed: hash, previous hash, timestamp, transactions.</li></ul>",
+    ask: "<ul><li>\"Find something on this real explorer that matches a field we invented today.\" (hash / previous hash / timestamp) Celebrate the connection.</li></ul>",
+    bridge: "That was specifically Bitcoin's chain. So here's a common confusion to clear up: is 'Bitcoin' the same thing as 'blockchain'?",
+    assessment: "Seeing a real explorer helps them speak credibly about platforms in Q10 (e.g. why a private chain like Hyperledger suits a company)."
+  },
+  {
+    time: "6 min", chapter: "Clear the Confusion",
+    say: "<ul><li>Tackle the big misconception head-on: Bitcoin is NOT blockchain.</li><li>Blockchain = the underlying technology (a tamper-proof shared ledger); Bitcoin = one application that runs on it; a cryptocurrency = the digital money it moves.</li><li>Use the matching activity — students sort items into 'the technology' vs 'things that use it'.</li><li>Revisit the warm-up answers from slide 1; gently correct anyone who said 'blockchain is Bitcoin'.</li></ul>",
+    ask: "<ul><li>Run the match game — students call out which bucket each item belongs in via chat before you click.</li></ul>",
+    bridge: "If blockchain is bigger than Bitcoin, then WHERE ELSE could a tamper-proof shared ledger be useful?",
+    assessment: "This distinction matters for the written assessment, which is about a loyalty-points use case — not currency."
+  },
+  {
+    time: "10 min", chapter: "Where It's Used",
+    say: "<ul><li>Open real applications beyond money. Click each card to reveal:</li><li>Supply chain — track goods immutably from factory to shelf.</li><li>Voting — each vote a transparent, tamper-resistant transaction.</li><li>Smart contracts — self-executing 'if this then that' code on-chain.</li><li>Decentralised finance (DeFi).</li><li>Foreshadow Lesson 4: the Orange design assessment is a customer LOYALTY-POINTS program — a perfect non-currency example.</li></ul>",
+    ask: "<ul><li>Focus question: \"Pick ONE use case — what problem does blockchain solve there?\" Great answers can be reused in their assessment.</li></ul>",
+    bridge: "It sounds almost magical. But is it perfect? What are the trade-offs?",
+    assessment: "Directly seeds the Orange loyalty-program scenario in 'Design a Blockchain Solution' (Q1-Q4)."
+  },
+  {
+    time: "8 min", chapter: "The Honest Truth",
+    say: "<ul><li>Give a balanced, professional view so students don't become hype-merchants.</li><li>Pros: decentralised (no single authority), transparent (anyone can verify), immutable (history is tamper-evident), always-on settlement.</li><li>Cons: computationally expensive and energy-hungry (PoW), regulatory uncertainty, a history of misuse.</li><li>Crucially — it is NOT the right tool for every problem. A good engineer knows when NOT to use blockchain.</li></ul>",
+    ask: "<ul><li>Debate: \"Give me one genuine PRO and one genuine CON.\"</li><li>Push at least one student to argue blockchain would be overkill for some everyday system.</li></ul>",
+    bridge: "You now understand the WHY behind every piece. Let's lock in the exact vocabulary your assessments will expect.",
+    assessment: "Balanced evaluation is explicitly assessed in Q6 ('did the solution meet the needs? why/why not')."
+  },
+  {
+    time: "8 min", chapter: "Lock In The Terms",
+    say: "<ul><li>Consolidate vocabulary with the matching checkpoint: Block, Consensus, Distributed Ledger, P2P, Proof of Work, Immutable.</li><li>Use student suggestions from chat to drive your clicks.</li><li>Placed near the end as spaced retrieval — they've met every term in context, so it should feel like recognition, not new learning.</li></ul>",
+    ask: "<ul><li>For each term, ask chat for the definition in their OWN words first, then reveal the formal one. Their phrasing often beats the textbook.</li></ul>",
+    bridge: "You understand the concepts and the words. Now let's BUILD a piece of this in real code.",
+    assessment: "These six terms appear across both assessments; getting them precise now saves marks later."
+  },
+  {
+    time: "20 min", chapter: "Concepts To Code",
+    say: "<ul><li>Transition to VS Code; stress the continuity — browser used Web Crypto, Node uses the crypto module — the SAME SHA-256.</li><li>Follow along live: first hashing.js (hash a single string and log it).</li><li>Then createBlock.js (recap an object, introduce a class, build the Block with id/data/prevHash/timeStamp/generateHash, instantiate a genesis block).</li><li>Tick the checkboxes as each file completes. Keep the code panels on screen as reference.</li><li>Go slowly and debug together — typos in 'crypto' and missing brackets are the usual culprits.</li></ul>",
+    ask: "<ul><li>As you code, have chat predict each line's output before you run it.</li><li>After running hashing.js: \"Does the hash match what our playground produced for the same text?\" (it should)</li></ul>",
+    bridge: "Let's revise what we covered with a quick exit ticket.",
+    assessment: "This IS the foundation of the practical assessment: hashing.js and createBlock.js become the Block + Blockchain classes in blockchain.js by Lesson 3."
+  },
+  {
+    time: "5 min", chapter: "Exit Ticket",
+    say: "<ul><li>Close with a low-stakes self-check (five questions). Students answer in chat or privately, then reveal answers and explanations.</li><li>The score saves locally so you can glance at it if you reopen the file.</li><li>Use any misses as a 60-second reteach.</li><li>Preview Lesson 2 (data structures and linked lists — the 'chain' idea in code) and remind them the assessments build on today.</li></ul>",
+    ask: "<ul><li>Run each question as a chat poll (A/B/C/D), reveal, and briefly explain WHY the wrong options are wrong — that's where the learning lands.</li></ul>",
+    bridge: "End of Lesson 1 — they have derived blockchain from first principles.",
+    assessment: "Questions mirror the conceptual understanding assessed in the written task; the hashing/tamper questions preview the practical."
+  }
+];
+
+async function sha256(text) {
+  const buf = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+let currentSlide = 0;
+let ledgerTx = [{ from: "Bec", to: "Chris", amount: 5 }];
+let nodeLedgers = [];
+let quizAnswers = {};
+let breakSeconds = 20 * 60;
+let breakInterval = null;
+let miningAbort = false;
+let chainBlocks = [];
+let matchSelected = null;
+let selectedTerm = null;
+const STUDENTS = ["Bec", "Chris", "Emma", "Els", "Tonis", "Lily"];
+
+const MATCH_PAIRS = [
+  { item: "Bitcoin", bucket: "uses" },
+  { item: "Distributed ledger", bucket: "tech" },
+  { item: "Ethereum", bucket: "uses" },
+  { item: "Cryptographic hashing", bucket: "tech" },
+  { item: "A loyalty-points system", bucket: "uses" },
+  { item: "Linking blocks via previous-hash", bucket: "tech" }
+];
+const BUCKETS = { uses: "USES blockchain (an application)", tech: "IS the blockchain technology" };
+
+const BLOCK_QUESTIONS = [
+  { q: "1. How do we know a block's position in the line?", key: "id", val: "Block ID (index)", why: "A number giving each block a unique position — even if two blocks held identical data." },
+  { q: "2. Where do the actual transactions live?", key: "data", val: "Data (transactions)", why: "The records themselves: e.g. { sender, receiver, amount }. This is what everything else protects." },
+  { q: "3. How do we prove the block hasn't been changed?", key: "hash", val: "Hash", why: "A SHA-256 fingerprint of the block's contents — change anything and it changes completely." },
+  { q: "4. How do we know WHEN the block was made?", key: "timestamp", val: "Timestamp", why: "Records creation time and stops two identical blocks producing the same hash." },
+  { q: "5. How do we connect this block to the one before it?", key: "prevHash", val: "Previous Hash", why: "Stores the prior block's hash — this is the link that forms the chain." }
+];
+
+const LIFE_TX = [
+  { from: "Emma", to: "Chris", amt: 5 },
+  { from: "Tonis", to: "Lily", amt: 3 },
+  { from: "Bec", to: "Els", amt: 2 }
+];
+const LIFE_STAGES = [
+  { t: "Transactions", cap: "<strong>1 · Transactions happen.</strong> Three wallets send money: Emma → Chris $5, Tonis → Lily $3, Bec → Els $2. Each sender signs their own transaction so it can't be forged." },
+  { t: "Mempool", cap: "<strong>2 · The mempool.</strong> None of these are confirmed yet. They wait together in a shared pool of <em>pending</em> transactions — the mempool." },
+  { t: "Verify", cap: "<strong>3 · Nodes verify.</strong> Every node checks each transaction against the rules: valid signature? enough balance? Good ones get a ✓; anything invalid is dropped." },
+  { t: "Mine", cap: "<strong>4 · A miner mines.</strong> A miner bundles the verified transactions and hunts for a nonce that yields a hash with leading zeros — Proof of Work in action." },
+  { t: "Consensus", cap: "<strong>5 · Consensus.</strong> The miner announces the block; the other nodes re-check it and agree it's valid. The network reaches consensus." },
+  { t: "Block", cap: "<strong>6 · The block is created.</strong> The verified transactions are sealed into a new block with its hash, the previous block's hash, and the winning nonce." },
+  { t: "Broadcast", cap: "<strong>7 · Broadcast.</strong> The new block is sent to every wallet and node on the network. Everyone updates their copy — the transactions are now permanent." }
+];
+
+const TERMS = [
+  { term: "Block", def: "A container of transactions, linked to the block before it" },
+  { term: "Consensus", def: "How the network agrees which transactions and blocks are valid" },
+  { term: "Distributed Ledger", def: "A record copied and kept in sync across many computers" },
+  { term: "P2P", def: "Peer-to-peer: participants connect directly, with no central authority" },
+  { term: "Proof of Work", def: "Spending computing power to find a valid hash and secure the chain" },
+  { term: "Immutable", def: "Practically impossible to change once recorded" }
+];
+
+const QUIZ = [
+  { q: "Why does blockchain give everyone a copy of the ledger?", opts: ["To save storage space", "So there is no single owner or single point of failure", "To make transactions faster", "Because the law requires it"], ans: 1 },
+  { q: "What does a hash give us?", opts: ["A way to encrypt secrets you can decrypt later", "A unique fingerprint where any change changes the whole output", "A faster internet connection", "A list of all transactions"], ans: 1 },
+  { q: "What links one block to the next?", opts: ["The timestamp", "The nonce", "Storing the previous block's hash", "The block ID alone"], ans: 2 },
+  { q: "Why does Proof of Work require changing the nonce?", opts: ["To pick the next miner randomly", "To make finding a valid hash slow and expensive", "To store more transactions", "To delete old blocks"], ans: 1 },
+  { q: "Bitcoin is best described as...", opts: ["The same thing as blockchain", "A cryptocurrency that runs on blockchain technology", "A type of hash function", "A consensus algorithm"], ans: 1 }
+];
+
+function spawnOrbs() {
+  const fx = document.getElementById("bgFx");
+  const sizes = [220, 300, 160, 260, 190];
+  const pos = [[10, 15], [78, 20], [60, 75], [20, 80], [88, 60]];
+  sizes.forEach((s, i) => {
+    const o = document.createElement("div");
+    o.className = "orb";
+    o.style.width = o.style.height = s + "px";
+    o.style.left = pos[i][0] + "%"; o.style.top = pos[i][1] + "%";
+    o.style.animationDelay = (i * 2.5) + "s";
+    o.style.animationDuration = (16 + i * 3) + "s";
+    fx.appendChild(o);
+  });
+}
+
+function buildProgressBar() {
+  const bar = document.getElementById("progressBar");
+  bar.innerHTML = "";
+  for (let i = 0; i < TOTAL; i++) {
+    const seg = document.createElement("div");
+    seg.className = "progress-seg";
+    bar.appendChild(seg);
+  }
+}
+
+function updateUI() {
+  document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+  document.querySelectorAll(".progress-seg").forEach((s, i) => {
+    s.classList.remove("done", "current");
+    if (i < currentSlide) s.classList.add("done");
+    if (i === currentSlide) s.classList.add("current");
+  });
+  document.getElementById("slideCounter").innerHTML = `<b>${currentSlide + 1}</b> / ${TOTAL}`;
+  renderNotes();
+  const active = document.querySelector(".slide.active");
+  if (active) {
+    if (active.querySelector("#hashInput")) initHashPlayground();
+    if (active.querySelector("#nodesGrid")) renderNodes();
+    if (active.querySelector("#chainViz")) renderChainViz();
+    if (active.querySelector("#txLifeViz")) initTxLife();
+  }
+}
+
+function renderNotes() {
+  const n = PRESENTER_NOTES[currentSlide] || {};
+  let demoHtml = "";
+  if (n.demo) {
+    const links = n.demo.split("|").map(s => s.trim());
+    demoHtml = `<div class="note-block demo"><div class="note-label">Demo links</div>${links.map(l => `<div><a href="${l}" target="_blank" rel="noopener">${l}</a></div>`).join("")}</div>`;
+  }
+  document.getElementById("notesPanel").innerHTML = `
+    <h3>${n.chapter || "Notes"} — Slide ${currentSlide + 1}</h3>
+    <div class="n-time">⏱ ${n.time || "—"}</div>
+    <div class="note-block say"><div class="note-label">Say this</div>${n.say || "—"}</div>
+    <div class="note-block"><div class="note-label">Ask the room (Zoom chat)</div>${n.ask || "—"}</div>
+    <div class="note-block"><div class="note-label">First-principles bridge → next slide</div>${n.bridge || "—"}</div>
+    ${demoHtml}
+    ${n.assessment ? `<div class="note-block"><div class="note-label">Links to assessment</div>${n.assessment}</div>` : ""}
+  `;
+}
+
+function go(delta) {
+  const next = currentSlide + delta;
+  if (next < 0 || next >= TOTAL) return;
+  currentSlide = next;
+  updateUI();
+}
+
+function bridge(label, q, next) {
+  return `<div class="bridge fade-up">
+    <div class="b-label">🤔 ${label}</div>
+    <div class="b-q">${q}</div>
+    <div class="b-next"><span class="chev">↓</span> ${next}</div>
+  </div>`;
+}
+function chapter(num, name) {
+  return `<div class="chapter"><span class="num">${String(num).padStart(2, "0")}</span> · ${name}</div>`;
+}
+function buildSlides() {
+  let h = "";
+
+  h += `<section class="slide active" data-idx="0">
+    <div class="title-hero">
+      <div class="eyebrow">Equinim College · Subject 4</div>
+      <h2>Introduction to Blockchain</h2>
+      <p class="sub">Let's rebuild blockchain from first principles — one problem at a time.</p>
+      <div class="hero-chain">
+        <div class="hc">🔗</div><span class="hclink">→</span>
+        <div class="hc">🧱</div><span class="hclink">→</span>
+        <div class="hc">🔒</div>
+      </div>
+      <p class="lead">Every feature of blockchain exists to solve a problem. Today, you'll discover each one for yourself.</p>
+    </div>
+    <p class="reminder">Press <strong>N</strong> for presenter notes · use <strong>← →</strong> or the buttons below to move through the chain.</p>
+  </section>`;
+
+  h += `<section class="slide" data-idx="1">
+    ${chapter(1, "The Problem: Trust")}
+    <h2>Who do you trust?</h2>
+    <p class="lead">When you tap your card, you don't check anything yourself. You trust a <em>central authority</em> — the bank — to keep an honest record.</p>
+    <div class="network-viz">
+      <div class="net-diagram">
+        <svg viewBox="0 0 200 180" width="300">
+          <rect x="72" y="12" width="56" height="42" rx="9" fill="#0b2719" stroke="#f5c451" stroke-width="2"/>
+          <text x="100" y="38" text-anchor="middle" fill="#f5c451" font-size="12" font-family="monospace">BANK</text>
+          <circle cx="40" cy="122" r="19" fill="#103325" stroke="#5ed0ff" stroke-width="2"/><text x="40" y="126" text-anchor="middle" fill="#e9f8ef" font-size="10">You</text>
+          <circle cx="100" cy="152" r="19" fill="#103325" stroke="#5ed0ff" stroke-width="2"/><text x="100" y="156" text-anchor="middle" fill="#e9f8ef" font-size="10">Shop</text>
+          <circle cx="160" cy="122" r="19" fill="#103325" stroke="#5ed0ff" stroke-width="2"/><text x="160" y="126" text-anchor="middle" fill="#e9f8ef" font-size="10">Friend</text>
+          <line x1="100" y1="54" x2="40" y2="104" stroke="#f5c451" stroke-width="2"/>
+          <line x1="100" y1="54" x2="100" y2="134" stroke="#f5c451" stroke-width="2"/>
+          <line x1="100" y1="54" x2="160" y2="104" stroke="#f5c451" stroke-width="2"/>
+        </svg>
+        <div class="net-label"><strong>Centralised</strong> — one authority, one point of failure</div>
+      </div>
+    </div>
+    <p>That authority can <em>freeze</em> accounts, <em>reverse</em> payments, charge fees, make mistakes, or simply go offline. One owner. One key. One weak point.</p>
+    ${bridge("So this raises a question...", "If a single boss is the weakness, could we keep trustworthy records with <em>no single boss at all?</em>", "Next: the big idea — decentralisation")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="2">
+    ${chapter(2, "The Big Idea")}
+    <h2>Give everyone a copy</h2>
+    <p class="lead">The answer you just reasoned toward: instead of <em>one</em> master record, give <strong>everyone an identical copy</strong>. No single owner. No single point of failure.</p>
+    <div class="network-viz">
+      <div class="net-diagram">
+        <svg viewBox="0 0 200 180" width="300">
+          <circle cx="100" cy="90" r="17" fill="#103325" stroke="#34d399" stroke-width="2"/><text x="100" y="94" text-anchor="middle" fill="#e9f8ef" font-size="8.5">Bec</text>
+          <circle cx="50" cy="48" r="17" fill="#103325" stroke="#34d399" stroke-width="2"/><text x="50" y="52" text-anchor="middle" fill="#e9f8ef" font-size="8.5">Chris</text>
+          <circle cx="150" cy="48" r="17" fill="#103325" stroke="#34d399" stroke-width="2"/><text x="150" y="52" text-anchor="middle" fill="#e9f8ef" font-size="8.5">Emma</text>
+          <circle cx="38" cy="132" r="17" fill="#103325" stroke="#34d399" stroke-width="2"/><text x="38" y="136" text-anchor="middle" fill="#e9f8ef" font-size="8.5">Els</text>
+          <circle cx="162" cy="132" r="17" fill="#103325" stroke="#34d399" stroke-width="2"/><text x="162" y="136" text-anchor="middle" fill="#e9f8ef" font-size="8.5">Tonis</text>
+          <line x1="100" y1="90" x2="50" y2="48" stroke="#10b981" stroke-width="1.5" opacity=".7"/>
+          <line x1="100" y1="90" x2="150" y2="48" stroke="#10b981" stroke-width="1.5" opacity=".7"/>
+          <line x1="100" y1="90" x2="38" y2="132" stroke="#10b981" stroke-width="1.5" opacity=".7"/>
+          <line x1="100" y1="90" x2="162" y2="132" stroke="#10b981" stroke-width="1.5" opacity=".7"/>
+          <line x1="50" y1="48" x2="150" y2="48" stroke="#10b981" stroke-width="1.5" opacity=".5"/>
+          <line x1="38" y1="132" x2="162" y2="132" stroke="#10b981" stroke-width="1.5" opacity=".5"/>
+          <line x1="50" y1="48" x2="38" y2="132" stroke="#10b981" stroke-width="1.5" opacity=".5"/>
+          <line x1="150" y1="48" x2="162" y2="132" stroke="#10b981" stroke-width="1.5" opacity=".5"/>
+        </svg>
+        <div class="net-label"><strong>Decentralised (peer-to-peer)</strong> — no single owner</div>
+      </div>
+    </div>
+    <p>To fake a record now, you'd have to change <em>the majority of all copies at once</em> — enormously hard. This is the heart of blockchain.</p>
+    ${bridge("Which forces a practical question...", "Everyone holds a copy — but <em>what exactly is written inside</em> this shared record?", "Next: designing the record itself")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="3">
+    ${chapter(3, "Designing the Record")}
+    <h2>What's in the ledger?</h2>
+    <p class="lead">A ledger is simply an <strong>ordered list of transactions</strong>: who sent what, to whom. Let's build one. Bec starts with $10.</p>
+    <table class="ledger-table" id="ledgerTable"><thead><tr><th>From</th><th>To</th><th>Amount</th></tr></thead><tbody></tbody></table>
+    <p id="balanceDisplay" class="mono"></p>
+    <div class="controls-row">
+      <button class="btn btn-primary btn-sm" onclick="addLedgerTx('Bec','Emma',3)">Add: Bec → Emma $3</button>
+      <button class="btn btn-primary btn-sm" onclick="addLedgerTx('Emma','Els',2)">Add: Emma → Els $2</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetLedger()">Reset</button>
+    </div>
+    <p>Everything we add later — hashes, nonces — exists only to <em>protect this data</em>. In code, each row is an object: <code>{ sender, receiver, amount }</code>.</p>
+    ${bridge("Now the security question...", "Everyone has an identical copy. So what stops a cheater from quietly editing <em>their</em> copy to give themselves more money?", "Next: catching the cheats")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="4">
+    ${chapter(4, "The Cheating Problem")}
+    <h2>Catching a cheat</h2>
+    <p class="lead">Everyone compares copies. Broadcast a transaction so all nodes agree — then watch what happens when one node lies.</p>
+    <div class="nodes-grid" id="nodesGrid"></div>
+    <div class="controls-row">
+      <button class="btn btn-accent btn-sm" onclick="broadcastTx()">Broadcast: Chris → Emma $3</button>
+      <button class="btn btn-danger btn-sm" onclick="tamperNode()">Tamper Emma's copy</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetNodes()">Reset network</button>
+    </div>
+    <p>The majority still agree, so the network simply <em>rejects the odd one out</em>. Bec can't claim $1000 — everyone saw she started with $10.</p>
+    ${bridge("But there's a speed problem...", "Comparing entire giant ledgers line-by-line is slow. Could we shrink each record into a tiny unique <em>fingerprint</em> we can compare instantly?", "Next: hashing")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="5">
+    ${chapter(5, "The Fingerprint")}
+    <h2>Hashing: a digital fingerprint</h2>
+    <p class="lead">A <strong>hash</strong> turns any input into a fixed-length code. Same input → same hash. Change one character → a <em>completely different</em> hash.</p>
+    <label style="display:block;margin:10px 0 6px;color:var(--muted)">Type anything — watch the fingerprint change live:</label>
+    <input type="text" id="hashInput" value="Emma sends 10 BTC to Chris" oninput="onHashInput()">
+    <div class="hash-out mono" id="hashOutput">Computing…</div>
+    <div class="controls-row"><button class="btn btn-warn btn-sm" onclick="avalancheDemo()">⚡ Avalanche — flip ONE character</button></div>
+    <p id="avalancheNote" style="color:var(--muted);font-size:15px"></p>
+    <p>Three powers: <strong>deterministic</strong>, <strong>fixed-length</strong>, and practically <strong>impossible to reverse</strong>. This is SHA-256 — the same algorithm you'll use in code.</p>
+    ${bridge("One fingerprint isn't enough though...", "A fingerprint catches a change in <em>one</em> record. But a ledger is many records in order — how do we lock the <em>order</em> so nothing can be inserted or reshuffled?", "Next: bundle records into a sealed block")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="6">
+    ${chapter(6, "Sealing Records")}
+    <h2>Bundle records into a block</h2>
+    <p class="lead">Here's the answer: instead of fingerprinting records one by one, we <strong>bundle a batch of records together into a sealed container — a <em>block</em></strong> — and take a single hash over the whole bundle.</p>
+    <div class="block-showpiece">
+      <div class="bsp-block">
+        <div class="bsp-glow"></div>
+        <div class="bsp-header"><span class="bsp-name">📦 Block #4</span><span class="bsp-seal">🔒 sealed</span></div>
+        <div class="bsp-sub">Records inside this block</div>
+        <div class="bsp-txs">
+          <div class="bsp-tx"><span>Emma → Chris</span><span class="bsp-amt">$5</span></div>
+          <div class="bsp-tx"><span>Tonis → Lily</span><span class="bsp-amt">$3</span></div>
+          <div class="bsp-tx"><span>Bec → Els</span><span class="bsp-amt">$2</span></div>
+        </div>
+        <div class="bsp-hash"><span class="bsp-hkey">block hash</span> 0a9f3c7e… <span class="bsp-hnote">— one fingerprint of ALL records above</span></div>
+      </div>
+    </div>
+    <p>The order is now locked <em>inside</em> the seal: insert, delete, or reshuffle a single record and the block's one hash changes completely. The seal breaks.</p>
+    ${bridge("So we can seal one bundle...", "A block locks the records <em>inside</em> it. But what fields does a block actually need to make that seal work — and to know its place in line?", "Next: design the block's fields")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="7">
+    ${chapter(7, "Designing a Block")}
+    <h2>Let's design a "block"</h2>
+    <p class="lead">Don't memorise a diagram — <strong>derive it</strong>. Click each question. Each one forces a field into existence.</p>
+    <div class="builder-stage">
+      <div class="builder-block" id="builderBlock">
+        <div class="block-title">📦 Our Block</div>
+        <div id="builderFields"></div>
+        <p id="builderEmpty" style="color:var(--muted);font-size:14px">Answer the questions → fields appear here.</p>
+      </div>
+      <div class="builder-questions" id="builderQuestions"></div>
+    </div>
+    ${bridge("One question remains...", "Each block is sealed on its own — but they still sit in a loose pile. If someone <em>deleted</em> or <em>swapped</em> a whole block, what would even notice? How could we make each block <em>depend</em> on the one before it?", "Next: building the chain")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="8">
+    ${chapter(8, "Building the Chain")}
+    <h2>The link that locks the past</h2>
+    <p class="lead">The punchline: <strong>each block stores the previous block's hash.</strong> That one choice turns a pile of blocks into a chain where the order is sealed.</p>
+    <div class="block-viz" id="chainViz"></div>
+    <div class="controls-row">
+      <button class="btn btn-danger" onclick="tamperChain()">😈 Tamper with Block 1</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetChain()">Reset chain</button>
+    </div>
+    <p>Edit Block 1 → its hash changes → Block 2's stored "previous hash" no longer matches → the break <em>ripples down the whole chain</em>. That's immutability.</p>
+    ${bridge("But computers are fast...", "Tampering breaks the links — yet a fast computer could recompute every hash in milliseconds. How do we make rewriting history <em>painfully expensive?</em>", "Next: see it live, then Proof of Work")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="9">
+    <div class="demo-hero">▶ Live Demo · Blocks &amp; Tampering</div>
+    <h2>Watch the chain break</h2>
+    <p class="lead">Two demos that make the ripple unforgettable. First a single mineable block, then a full chain you can tamper with.</p>
+    <div class="demo-link-card" style="margin-bottom:12px">
+      <p style="margin-bottom:8px;color:var(--muted)">A single block with a nonce + Mine button:</p>
+      <a href="https://andersbrownworth.com/blockchain/block" target="_blank" rel="noopener">andersbrownworth.com/blockchain/block</a>
+      <div class="open-btn"><a class="btn btn-accent btn-sm" href="https://andersbrownworth.com/blockchain/block" target="_blank" rel="noopener">Open block demo ↗</a></div>
+    </div>
+    <div class="demo-link-card">
+      <p style="margin-bottom:8px;color:var(--muted)">A full chain — edit an early block and watch the rest turn red:</p>
+      <a href="https://andersbrownworth.com/blockchain/blockchain" target="_blank" rel="noopener">andersbrownworth.com/blockchain/blockchain</a>
+      <div class="open-btn"><a class="btn btn-accent btn-sm" href="https://andersbrownworth.com/blockchain/blockchain" target="_blank" rel="noopener">Open chain demo ↗</a></div>
+    </div>
+    ${bridge("You saw recomputing is instant...", "So how do we slow an attacker down <em>on purpose?</em>", "Next (after the break): Proof of Work")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="10">
+    ${chapter(10, "Break")}
+    <h2>☕ Break time</h2>
+    <p class="lead">Stretch, hydrate, and we'll reconvene to make cheating expensive.</p>
+    <div class="break-timer" id="breakTimer">20:00</div>
+    <div class="controls-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="startBreakTimer()">Start 20-min timer</button>
+      <button class="btn btn-secondary btn-sm" onclick="pauseBreakTimer()">Pause</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetBreakTimer()">Reset</button>
+    </div>
+  </section>`;
+  h += `<section class="slide" data-idx="11">
+    ${chapter(11, "Why Mining?")}
+    <h2>Why should adding a block cost anything?</h2>
+    <p class="lead">So far, <strong>anyone could append a block instantly and for free.</strong> Pause on that — if creating a block is effortless, what does that invite?</p>
+    <div class="card-grid">
+      <div class="card"><h4>🌊 Spam</h4><p>Free blocks = endless junk. Anyone could flood the chain with garbage records and nobody could stop them.</p></div>
+      <div class="card"><h4>⏪ Cheap rewrites</h4><p>We saw tampering breaks the links — but if re-hashing is instant and free, an attacker just recomputes every block and rewrites history.</p></div>
+      <div class="card"><h4>🪙 No skin in the game</h4><p>If adding to the ledger costs nothing, there's nothing to lose by lying. Honesty needs a price tag.</p></div>
+    </div>
+    <p>The fix is deliberate friction: make creating a block <em>expensive</em> — slow, electricity-hungry work we call <strong>mining</strong>. Costly to add → costly to fake.</p>
+    ${bridge("This raises new questions...", "If a block must be expensive: <em>how</em> expensive, <em>who</em> pays for it, and <em>who</em> actually does the work?", "Next: roles, rewards & difficulty")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="12">
+    ${chapter(12, "Roles & Difficulty")}
+    <h2>Who mines, who pays, and who sets the difficulty?</h2>
+    <p class="lead">"Make it costly" isn't a single dial — it raises four questions the network has to answer.</p>
+    <div class="card-grid">
+      <div class="card"><h4>🎚 Difficulty must be tunable</h4><p>Too <em>easy</em> → blocks arrive too fast: spam, instability, cheap to rewrite. Too <em>hard</em> → no blocks ever get added. The goal is a <strong>steady block rate</strong>, so difficulty must be adjustable.</p></div>
+      <div class="card"><h4>🤖 Who tunes it?</h4><p><strong>No person.</strong> The <em>protocol</em> auto-adjusts difficulty based on how fast recent blocks were found — speeding up? raise it; too slow? lower it.</p></div>
+      <div class="card"><h4>💰 Why bother mining?</h4><p>The <strong>block reward + transaction fees.</strong> Miners get paid for the work, which is exactly what makes spending real electricity on honest mining worthwhile.</p></div>
+      <div class="card"><h4>🖥 Nodes vs miners</h4><p>Every <strong>miner</strong> is a <strong>node</strong>, but not every node mines. <em>Nodes</em> store, verify & relay the ledger. <em>Miners</em> additionally compete to create new blocks.</p></div>
+    </div>
+    ${bridge("Now we know WHY and WHO...", "Time to actually <em>do</em> the work. How does a miner force a hash to behave — and earn the right to add a block?", "Next: Proof of Work & the nonce")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="13">
+    ${chapter(13, "Making Cheating Expensive")}
+    <h2>Proof of Work &amp; the nonce</h2>
+    <p class="lead">We add a rule: a block's hash is only valid if it <strong>starts with a set number of zeros</strong>. You can't choose a hash — so miners change one number, the <em>nonce</em>, and re-hash until they get lucky.</p>
+    <div class="slider-row">
+      <label>Difficulty (leading zeros):</label>
+      <input type="range" id="mineDifficulty" min="1" max="3" value="2" oninput="document.getElementById('diffLabel').textContent=this.value">
+      <span id="diffLabel" class="mono" style="color:var(--mint-bright)">2</span>
+    </div>
+    <div class="controls-row">
+      <button class="btn btn-accent" id="mineBtn" onclick="startMining()">⛏ Start mining</button>
+      <button class="btn btn-secondary btn-sm" onclick="stopMining()">Stop</button>
+    </div>
+    <div class="mining-status" id="miningStatus">Ready to mine…</div>
+    <p>Finding a valid hash is slow and costly — so re-mining old blocks becomes practically impossible. <em>This</em> is why the nonce field existed.</p>
+    ${bridge("One block is now costly...", "But thousands of miners are racing at once. When two of them find a block at nearly the same moment, who decides which one becomes the <em>real</em> chain?", "Next: consensus")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="14">
+    ${chapter(14, "Who Decides?")}
+    <h2>Consensus: how the network agrees</h2>
+    <p class="lead">Remember: <strong>miners</strong> compete to <em>create</em> blocks, but every <strong>node</strong> independently <em>checks</em> the result. <strong>Consensus</strong> is the rule all those nodes use to settle on one shared truth — and to pick a winner when two valid blocks appear at once.</p>
+    <div class="card-grid">
+      <div class="card"><h4>⛏ Proof of Work</h4><p>Compete by burning computing power. First to find a valid hash wins, and the network follows the longest valid chain. Secure but energy-hungry. <em>Used by Bitcoin.</em></p></div>
+      <div class="card"><h4>🔒 Proof of Stake</h4><p>Validators lock up ("stake") their own crypto for a chance to add a block — and lose it if they cheat. Far less energy. <em>Used by modern Ethereum.</em></p></div>
+    </div>
+    ${bridge("We now hold every piece...", "Let's trace <em>real transactions</em> between Bec, Chris, Emma, Els, Tonis & Lily through the whole system, start to finish.", "Next: the life of a transaction")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="15">
+    ${chapter(15, "Putting It Together")}
+    <h2>The life of a transaction</h2>
+    <p class="lead">A participatory walkthrough — our six wallets are real people. Advance each stage and bring the room in out loud.</p>
+    <div class="txlife-stepper" id="txLifeStepper"></div>
+    <div class="txlife-stage" id="txLifeViz">
+      <svg id="txLifeSvg" viewBox="0 0 470 470" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="txlife-panel" id="txLifePanel"></div>
+    </div>
+    <div class="txlife-caption" id="txLifeCaption"></div>
+    <div class="controls-row" style="margin-top:6px">
+      <button class="btn btn-secondary btn-sm" onclick="txLifePrev()">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="txLifeNext()">Next stage →</button>
+      <button class="btn btn-secondary btn-sm" onclick="txLifeReset()">↺ Restart</button>
+    </div>
+    ${bridge("This worked for money...", "But is a blockchain <em>only</em> good for cryptocurrency?", "Next: a real chain, then what else it's for")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="16">
+    <div class="demo-hero">▶ Live Demo · A Real Blockchain</div>
+    <h2>This is running right now</h2>
+    <p class="lead">Everything we built is live, global, and moving real money. Explore Bitcoin's chain: block height, transactions, hashes, timestamps.</p>
+    <div class="demo-link-card">
+      <p style="margin-bottom:8px;color:var(--muted)">Open the explorer and click into a recent block:</p>
+      <a href="https://www.blockchain.com/explorer" target="_blank" rel="noopener">blockchain.com/explorer</a>
+      <div class="open-btn"><a class="btn btn-accent btn-sm" href="https://www.blockchain.com/explorer" target="_blank" rel="noopener">Open explorer ↗</a></div>
+    </div>
+    ${bridge("That was Bitcoin specifically...", "So here's a confusion to clear up: is <em>Bitcoin</em> the same thing as <em>blockchain?</em>", "Next: Bitcoin ≠ Blockchain")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="17">
+    ${chapter(17, "Clear the Confusion")}
+    <h2>Bitcoin ≠ Blockchain</h2>
+    <p class="lead">💡 Blockchain is the <strong>technology</strong> (a tamper-proof shared ledger). Bitcoin is just one <em>application</em> that runs on it. Sort these:</p>
+    <div class="match-game" id="matchGame"></div>
+    <p id="matchFeedback" style="margin-top:12px;color:var(--mint-bright)"></p>
+    ${bridge("If it's bigger than Bitcoin...", "Where <em>else</em> could a tamper-proof shared ledger be useful?", "Next: real-world applications")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="18">
+    ${chapter(18, "Where It's Used")}
+    <h2>Beyond cryptocurrency</h2>
+    <p class="lead">Click each card to reveal a real use case.</p>
+    <div class="card-grid" id="appCards"></div>
+    <p style="color:var(--muted)">In Lesson 4, your design assessment is a company called <em>Orange</em> that wants blockchain for a customer <strong>loyalty-points</strong> program — a perfect non-currency example.</p>
+    ${bridge("It sounds almost magical...", "But is it perfect? What are the <em>trade-offs?</em>", "Next: the honest truth")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="19">
+    ${chapter(19, "The Honest Truth")}
+    <h2>Pros &amp; cons</h2>
+    <p class="lead">A good engineer knows when <em>not</em> to use blockchain.</p>
+    <div class="pros-cons">
+      <div class="card pros-col"><h4>✓ Pros</h4><ul><li>Decentralised — no single authority</li><li>Transparent — anyone can verify</li><li>Immutable — history is tamper-evident</li><li>Always-on, 24/7 settlement</li></ul></div>
+      <div class="card cons-col"><h4>✗ Cons</h4><ul><li>Computationally expensive (PoW energy)</li><li>Regulatory uncertainty</li><li>History of misuse</li><li>Not the right tool for every problem</li></ul></div>
+    </div>
+    ${bridge("You understand the WHY...", "Let's lock in the exact <em>vocabulary</em> your assessments expect.", "Next: terminology checkpoint")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="20">
+    ${chapter(20, "Lock In The Terms")}
+    <h2>Terminology checkpoint</h2>
+    <p class="lead">Click a term, then click its definition. You've met all of these in context today.</p>
+    <div class="term-grid" id="termGrid"></div>
+    ${bridge("You know the concepts and the words...", "Now let's <em>build</em> a piece of this in real code.", "Next: from concepts to code")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="21">
+    ${chapter(21, "Concepts → Code")}
+    <h2>Let's build it in VS Code</h2>
+    <p class="lead">The browser used Web Crypto. Node uses the <code>crypto</code> module — the <strong>same SHA-256</strong>. Follow along.</p>
+    <div class="code-bridge">
+      <div>
+        <h3>Recap → field → code</h3>
+        <ul style="margin-left:20px;font-size:17px;color:#d4ecde">
+          <li>Fingerprint → <code>generateHash()</code></li>
+          <li>Block fields → the <code>Block</code> constructor</li>
+          <li>Linking → <code>prevHash</code></li>
+        </ul>
+        <div class="checkbox-row"><input type="checkbox" id="chkHash"> <label for="chkHash">Completed <code>hashing.js</code></label></div>
+        <div class="checkbox-row"><input type="checkbox" id="chkBlock"> <label for="chkBlock">Completed <code>createBlock.js</code></label></div>
+      </div>
+      <div>
+        <h3>hashing.js</h3>
+        <div class="code-panel"><span class="kw">const</span> crypto = <span class="fn">require</span>(<span class="str">"crypto"</span>);
+
+<span class="kw">const</span> data = <span class="str">"Ryan sends 10 BTC to John"</span>;
+<span class="kw">const</span> hash = crypto.<span class="fn">createHash</span>(<span class="str">"sha256"</span>).<span class="fn">update</span>(data).<span class="fn">digest</span>(<span class="str">"hex"</span>);
+
+console.<span class="fn">log</span>(<span class="str">"Hash:"</span>, hash);</div>
+        <h3 style="margin-top:14px">createBlock.js</h3>
+        <div class="code-panel"><span class="kw">class</span> Block {
+  <span class="fn">constructor</span>(id, data, prevHash = <span class="str">""</span>) {
+    <span class="kw">this</span>.id = id;
+    <span class="kw">this</span>.data = data;
+    <span class="kw">this</span>.prevHash = prevHash;
+    <span class="kw">this</span>.timeStamp = <span class="kw">new</span> Date().<span class="fn">toISOString</span>();
+    <span class="kw">this</span>.hash = <span class="kw">this</span>.<span class="fn">generateHash</span>();
+  }
+  <span class="fn">generateHash</span>() {
+    <span class="kw">const</span> hashedData =
+      JSON.<span class="fn">stringify</span>(<span class="kw">this</span>.data) + <span class="kw">this</span>.prevHash + <span class="kw">this</span>.timeStamp;
+    <span class="kw">return</span> crypto.<span class="fn">createHash</span>(<span class="str">"sha256"</span>)
+      .<span class="fn">update</span>(hashedData).<span class="fn">digest</span>(<span class="str">"hex"</span>);
+  }
+}
+
+<span class="kw">const</span> genesisBlock = <span class="kw">new</span> Block(<span class="str">1</span>, {
+  sender: <span class="str">"Ryan"</span>, reciever: <span class="str">"John"</span>, amount: <span class="str">10</span>
+});
+console.<span class="fn">log</span>(genesisBlock);</div>
+      </div>
+    </div>
+    ${bridge("Last step...", "Let's revise what we covered.", "Next: exit ticket")}
+  </section>`;
+
+  h += `<section class="slide" data-idx="22">
+    ${chapter(22, "Exit Ticket")}
+    <h2>Let's revise</h2>
+    <p class="lead">Five quick questions. Answer in chat, then we'll reveal.</p>
+    <div id="quizContainer"></div>
+    <div class="quiz-score" id="quizScore"></div>
+    <button class="btn btn-primary" onclick="submitQuiz()">Reveal answers</button>
+    <p style="margin-top:18px;color:var(--muted)">Next lesson: data structures &amp; linked lists — the "chain" idea, in code.</p>
+  </section>`;
+
+  document.getElementById("slidesContainer").innerHTML = h;
+}
+// --- Ledger ---
+function renderLedger() {
+  const tbody = document.querySelector("#ledgerTable tbody");
+  if (!tbody) return;
+  tbody.innerHTML = ledgerTx.map(t => `<tr><td>${t.from}</td><td>${t.to}</td><td>$${t.amount}</td></tr>`).join("");
+  const b = { Bec: 10, Chris: 0, Emma: 0, Els: 0 };
+  ledgerTx.forEach(t => { if (t.from in b) b[t.from] -= t.amount; if (t.to in b) b[t.to] += t.amount; });
+  const el = document.getElementById("balanceDisplay");
+  if (el) el.textContent = "Balances → " + Object.entries(b).map(([k, v]) => `${k}=$${v}`).join("   ");
+}
+function addLedgerTx(from, to, amount) { ledgerTx.push({ from, to, amount }); renderLedger(); }
+function resetLedger() { ledgerTx = [{ from: "Bec", to: "Chris", amount: 5 }]; renderLedger(); }
+
+// --- Distributed nodes ---
+function initNodeLedgers() {
+  nodeLedgers = STUDENTS.map((name, i) => ({ id: i + 1, name, entries: ["Bec→Chris $5"], tampered: false }));
+}
+function renderNodes() {
+  const grid = document.getElementById("nodesGrid");
+  if (!grid) return;
+  const canonical = nodeLedgers.find(n => !n.tampered)?.entries.join("|") || "";
+  grid.innerHTML = nodeLedgers.map(n => {
+    const mismatch = n.tampered || n.entries.join("|") !== canonical;
+    const cls = n.tampered ? "tampered" : (mismatch ? "mismatch" : "synced");
+    const icon = n.tampered ? "🚫" : (mismatch ? "⚠️" : "💻");
+    return `<div class="node-card ${cls}"><div class="node-icon">${icon}</div><strong>${n.name}'s copy</strong><div class="node-ledger">${n.entries.map(e => `• ${e}`).join("<br>")}</div></div>`;
+  }).join("");
+}
+function broadcastTx() { nodeLedgers.forEach(n => { if (!n.tampered) n.entries.push("Chris→Emma $3"); }); renderNodes(); }
+function tamperNode() { const n = nodeLedgers[2]; if (n) { n.tampered = true; n.entries = ["Bec→Chris $5", "FAKE: Bec→Hacker $999"]; } renderNodes(); }
+function resetNodes() { initNodeLedgers(); renderNodes(); }
+
+// --- Hash playground ---
+async function onHashInput() {
+  const v = document.getElementById("hashInput")?.value || "";
+  const out = document.getElementById("hashOutput");
+  if (out) out.textContent = await sha256(v);
+}
+async function initHashPlayground() { await onHashInput(); }
+async function avalancheDemo() {
+  const inp = document.getElementById("hashInput");
+  const note = document.getElementById("avalancheNote");
+  if (!inp) return;
+  const orig = inp.value;
+  const flipped = orig.length ? orig.slice(0, -1) + (orig.slice(-1) === "n" ? "m" : "n") : "X";
+  const h1 = await sha256(orig);
+  const h2 = await sha256(flipped);
+  inp.value = flipped;
+  document.getElementById("hashOutput").textContent = h2;
+  if (note) note.innerHTML = `Flipped <strong>one character</strong>. Before: <span class="mono" style="font-size:12px">${h1.slice(0, 18)}…</span> → After: <span class="mono" style="font-size:12px">${h2.slice(0, 18)}…</span> — totally different!`;
+}
+
+// --- Block builder (first-principles) ---
+let builtFields = {};
+function initBlockBuilder() {
+  builtFields = {};
+  const q = document.getElementById("builderQuestions");
+  const f = document.getElementById("builderFields");
+  const empty = document.getElementById("builderEmpty");
+  const block = document.getElementById("builderBlock");
+  if (!q) return;
+  if (f) f.innerHTML = "";
+  if (empty) empty.style.display = "block";
+  if (block) block.classList.remove("complete");
+  q.innerHTML = BLOCK_QUESTIONS.map((b, i) =>
+    `<div class="builder-q" data-bq="${i}" onclick="answerBlockQuestion(${i})">
+      <div class="bq-q">${b.q}</div>
+      <div class="bq-a">→ We need a <strong>${b.val}</strong></div>
+    </div>`).join("");
+}
+function answerBlockQuestion(i) {
+  const b = BLOCK_QUESTIONS[i];
+  if (!b || builtFields[b.key]) return;
+  builtFields[b.key] = true;
+  document.querySelector(`[data-bq="${i}"]`)?.classList.add("answered");
+  const empty = document.getElementById("builderEmpty");
+  if (empty) empty.style.display = "none";
+  const f = document.getElementById("builderFields");
+  const div = document.createElement("div");
+  div.className = "builder-field";
+  div.innerHTML = `<span class="bf-key">${b.val}</span><span class="bf-why">${b.why}</span>`;
+  f.appendChild(div);
+  requestAnimationFrame(() => div.classList.add("show"));
+  if (Object.keys(builtFields).length === BLOCK_QUESTIONS.length) {
+    document.getElementById("builderBlock")?.classList.add("complete");
+    const note = document.createElement("div");
+    note.className = "builder-field show";
+    note.style.borderStyle = "dashed";
+    note.innerHTML = `<span class="bf-key" style="color:var(--gold)">Nonce</span><span class="bf-why">One more field is coming — we'll justify it when we make tampering expensive (Proof of Work).</span>`;
+    f.appendChild(note);
+  }
+}
+
+// --- Chain tamper ---
+async function buildBlock(id, data, prevHash) {
+  const ts = "2025-01-01T00:00:00.000Z";
+  const hash = await sha256(JSON.stringify(data) + prevHash + ts);
+  return { id, data, prevHash, ts, hash, tampered: false };
+}
+async function initChain() {
+  const b1 = await buildBlock(1, "Bec→Chris $5", "0000genesis");
+  const b2 = await buildBlock(2, "Chris→Emma $3", b1.hash);
+  const b3 = await buildBlock(3, "Emma→Els $2", b2.hash);
+  chainBlocks = [b1, b2, b3];
+}
+function blockHtml(b, broken) {
+  return `<div class="block-box ${broken ? "broken" : "valid"}">
+    <div class="block-title">Block ${b.id}</div>
+    <div class="block-field field-data">data: ${b.data}</div>
+    <div class="block-field field-prev">prevHash: ${b.prevHash.slice(0, 10)}…</div>
+    <div class="block-field field-hash">hash: ${b.hash.slice(0, 10)}…</div>
+    ${broken ? '<div style="color:var(--danger);font-size:13px;margin-top:6px">⚠ LINK BROKEN</div>' : '<div style="color:var(--mint);font-size:13px;margin-top:6px">✓ valid</div>'}
+  </div>`;
+}
+async function renderChainViz() {
+  if (!chainBlocks.length) await initChain();
+  const viz = document.getElementById("chainViz");
+  if (!viz) return;
+  const tampered = chainBlocks[0].tampered;
+  let html = "";
+  chainBlocks.forEach((b, i) => {
+    let broken = false;
+    if (i > 0 && (b.prevHash !== chainBlocks[i - 1].hash || tampered)) broken = true;
+    html += blockHtml(b, broken);
+    if (i < chainBlocks.length - 1) html += '<span class="chain-arrow">⛓</span>';
+  });
+  viz.innerHTML = html;
+}
+async function tamperChain() {
+  if (!chainBlocks.length) await initChain();
+  chainBlocks[0].data = "HACKED $999";
+  chainBlocks[0].tampered = true;
+  chainBlocks[0].hash = await sha256(JSON.stringify(chainBlocks[0].data) + chainBlocks[0].prevHash + chainBlocks[0].ts);
+  renderChainViz();
+}
+async function resetChain() { chainBlocks = []; await initChain(); renderChainViz(); }
+
+// --- Transaction lifecycle (interactive, participatory) ---
+let txLifeStage = 0;
+let txLifeMineTimer = null;
+let txLifeStarted = false;
+const TXL_POS = {
+  Bec:   { x: 235, y: 80 },
+  Chris: { x: 372, y: 157 },
+  Emma:  { x: 372, y: 313 },
+  Els:   { x: 235, y: 390 },
+  Tonis: { x: 98,  y: 313 },
+  Lily:  { x: 98,  y: 157 }
+};
+function txWalletSvg(name, state) {
+  const p = TXL_POS[name];
+  let stroke = "#2a6b4a", fill = "rgba(16,51,37,.85)", glow = "";
+  if (state === "active") { stroke = "#34d399"; fill = "rgba(16,185,129,.18)"; glow = 'filter="url(#txGlow)"'; }
+  if (state === "agreed") { stroke = "#10b981"; fill = "rgba(16,185,129,.16)"; }
+  const badge = state === "agreed"
+    ? `<g><circle cx="${p.x + 36}" cy="${p.y - 20}" r="11" fill="#10b981"/><text x="${p.x + 36}" y="${p.y - 16}" text-anchor="middle" font-size="13" fill="#04130d" font-weight="700">✓</text></g>`
+    : "";
+  return `<g ${glow}>
+    <rect x="${p.x - 44}" y="${p.y - 25}" width="88" height="50" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+    <text x="${p.x}" y="${p.y - 2}" text-anchor="middle" font-size="14" fill="#e9f8ef" font-family="Inter,sans-serif" font-weight="600">${name}</text>
+    <text x="${p.x}" y="${p.y + 14}" text-anchor="middle" font-size="10" fill="#93b9a6" font-family="monospace">wallet</text>
+    ${badge}
+  </g>`;
+}
+function txArrowSvg(from, to, delay, color) {
+  const a = TXL_POS[from], b = TXL_POS[to];
+  return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="2" stroke-dasharray="6 6" opacity=".55" marker-end="url(#txArrow)"/>
+    <circle r="7" fill="${color}"><animateMotion dur="1.6s" begin="${delay}s" repeatCount="indefinite" path="M${a.x} ${a.y} L${b.x} ${b.y}"/></circle>`;
+}
+function txLifeChips(kind) {
+  return LIFE_TX.map((t, i) => {
+    const tag = kind === "signed" ? '<span class="txl-tag">🖊 signed</span>'
+      : kind === "pending" ? '<span class="txl-tag warn">⏳ pending</span>'
+      : kind === "verified" ? '<span class="txl-tag ok">✓ verified</span>' : "";
+    return `<div class="txl-chip ${kind}" style="animation-delay:${i * 0.12}s">
+      <span class="txl-route">${t.from} <span class="txl-arrow">→</span> ${t.to}</span>
+      <span class="txl-amt">$${t.amt}</span>${tag}</div>`;
+  }).join("");
+}
+function txLifeSvgFor(stage) {
+  const defs = `<defs>
+    <marker id="txArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#34d399"/></marker>
+    <marker id="txArrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6ee7b7"/></marker>
+    <filter id="txGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  let inner = "";
+  const involved = new Set();
+  LIFE_TX.forEach(t => { involved.add(t.from); involved.add(t.to); });
+  if (stage === 0) {
+    inner += LIFE_TX.map((t, i) => txArrowSvg(t.from, t.to, i * 0.4, "#34d399")).join("");
+  }
+  if (stage === 6) {
+    inner += `<g filter="url(#txGlow)"><rect x="190" y="205" width="90" height="60" rx="12" fill="rgba(16,185,129,.25)" stroke="#6ee7b7" stroke-width="2"/><text x="235" y="232" text-anchor="middle" font-size="22">📦</text><text x="235" y="252" text-anchor="middle" font-size="11" fill="#e9f8ef" font-family="monospace">new block</text></g>`;
+    inner += Object.keys(TXL_POS).map(n => {
+      const p = TXL_POS[n];
+      const dx = p.x - 235, dy = p.y - 235, len = Math.hypot(dx, dy) || 1;
+      const sx = 235 + dx / len * 48, sy = 235 + dy / len * 34;
+      const ex = p.x - dx / len * 46, ey = p.y - dy / len * 30;
+      return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5 5" opacity=".6" marker-end="url(#txArrowG)"/>
+        <circle r="6" fill="#6ee7b7"><animateMotion dur="1.2s" repeatCount="indefinite" path="M${sx} ${sy} L${ex} ${ey}"/></circle>`;
+    }).join("");
+  }
+  const walls = Object.keys(TXL_POS).map(n => {
+    let st = "idle";
+    if (stage === 0 && involved.has(n)) st = "active";
+    else if (stage === 4) st = "agreed";
+    else if (stage === 6) st = "active";
+    return txWalletSvg(n, st);
+  }).join("");
+  return defs + inner + walls;
+}
+function txLifePanelFor(stage) {
+  switch (stage) {
+    case 0: return `<div class="txl-head">📡 New transactions</div><p class="txl-note">Three wallets create &amp; <strong>sign</strong> a transfer.</p>${txLifeChips("signed")}`;
+    case 1: return `<div class="txl-head">🕓 The mempool</div><p class="txl-note">Unconfirmed transactions wait together in the pool.</p><div class="txl-pool">${txLifeChips("pending")}</div>`;
+    case 2: return `<div class="txl-head">🔍 Nodes verify</div><p class="txl-note">Each node checks balance &amp; signature.</p>${txLifeChips("verified")}`;
+    case 3: return `<div class="txl-head">⛏ Mining (Proof of Work)</div><p class="txl-note">Searching for a nonce whose hash starts with zeros…</p>
+      <div class="txl-mine"><div class="txl-mine-row"><span>nonce</span><b id="txlNonce">0</b></div><div class="txl-mine-row"><span>hash</span><code id="txlHash">searching…</code></div><div class="txl-mine-status" id="txlMineStatus">⛏ hashing…</div></div>`;
+    case 4: return `<div class="txl-head">🤝 Consensus</div><p class="txl-note">Every node re-checks the block and agrees it's valid.</p><div class="txl-consensus">${STUDENTS.map(s => `<span class="txl-vote">${s} ✓</span>`).join("")}</div>`;
+    case 5: return `<div class="txl-head">📦 Block created</div><div class="txl-block">${LIFE_TX.map(t => `<div class="txl-bx">${t.from} → ${t.to} <b>$${t.amt}</b></div>`).join("")}
+      <div class="txl-bmeta">nonce: 21744</div><div class="txl-bmeta hash">hash: 0000a3f9…</div><div class="txl-bmeta prev">prevHash: 7c1e44…</div></div>`;
+    case 6: return `<div class="txl-head">📣 Broadcast</div><p class="txl-note">The block is sent to <strong>every</strong> wallet &amp; node. Everyone updates their copy.</p><div class="txl-done">✓ Transactions confirmed &amp; permanent</div>`;
+    default: return "";
+  }
+}
+function renderTxLife() {
+  if (txLifeMineTimer) { clearInterval(txLifeMineTimer); txLifeMineTimer = null; }
+  const svg = document.getElementById("txLifeSvg");
+  const panel = document.getElementById("txLifePanel");
+  const cap = document.getElementById("txLifeCaption");
+  const stepper = document.getElementById("txLifeStepper");
+  if (!svg || !panel) return;
+  if (stepper) {
+    stepper.innerHTML = LIFE_STAGES.map((s, i) =>
+      `<div class="txl-step ${i === txLifeStage ? "active" : ""} ${i < txLifeStage ? "done" : ""}" onclick="txLifeGo(${i})">${i + 1} · ${s.t}</div>`).join("");
+  }
+  svg.innerHTML = txLifeSvgFor(txLifeStage);
+  panel.innerHTML = txLifePanelFor(txLifeStage);
+  panel.classList.remove("flash"); void panel.offsetWidth; panel.classList.add("flash");
+  if (cap) cap.innerHTML = LIFE_STAGES[txLifeStage].cap;
+  if (txLifeStage === 3) startTxLifeMine();
+}
+function startTxLifeMine() {
+  let nonce = 0, ticks = 0;
+  const rnd = () => Array.from({ length: 16 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+  txLifeMineTimer = setInterval(() => {
+    const nEl = document.getElementById("txlNonce"), hEl = document.getElementById("txlHash"), st = document.getElementById("txlMineStatus");
+    if (!nEl || !hEl) { clearInterval(txLifeMineTimer); txLifeMineTimer = null; return; }
+    ticks++; nonce += Math.floor(Math.random() * 50) + 3;
+    if (ticks < 22) {
+      nEl.textContent = nonce; hEl.textContent = rnd() + "…"; hEl.style.color = "var(--muted)";
+    } else {
+      nEl.textContent = nonce; hEl.textContent = "0000" + rnd().slice(4) + "…"; hEl.style.color = "var(--mint-bright)";
+      if (st) st.textContent = "✓ Valid hash found!";
+      clearInterval(txLifeMineTimer); txLifeMineTimer = null;
+    }
+  }, 95);
+}
+function initTxLife() { txLifeStarted = true; renderTxLife(); }
+function txLifeGo(n) { txLifeStage = Math.max(0, Math.min(LIFE_STAGES.length - 1, n)); renderTxLife(); }
+function txLifeNext() { txLifeGo(txLifeStage + 1); }
+function txLifePrev() { txLifeGo(txLifeStage - 1); }
+function txLifeReset() { txLifeStage = 0; renderTxLife(); }
+
+// --- Mining ---
+async function startMining() {
+  miningAbort = false;
+  const diff = parseInt(document.getElementById("mineDifficulty")?.value || 2);
+  const target = "0".repeat(diff);
+  const data = "Block data: Emma pays Chris 10";
+  const status = document.getElementById("miningStatus");
+  const btn = document.getElementById("mineBtn");
+  if (btn) btn.disabled = true;
+  const start = Date.now();
+  let nonce = 0;
+  const tick = async () => {
+    if (miningAbort) { if (btn) btn.disabled = false; return; }
+    const hash = await sha256(data + nonce);
+    if (status) status.textContent = `nonce: ${nonce}   hash: ${hash.slice(0, 26)}…`;
+    if (hash.startsWith(target)) {
+      const secs = ((Date.now() - start) / 1000).toFixed(2);
+      if (status) status.innerHTML = `<strong style="color:var(--mint-bright)">✓ Mined!</strong> nonce=${nonce} in ${secs}s<br><span class="mono">${hash}</span>`;
+      if (btn) btn.disabled = false;
+      return;
+    }
+    nonce++;
+    if (nonce % 3 === 0) await new Promise(r => setTimeout(r, 28));
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopMining() { miningAbort = true; const b = document.getElementById("mineBtn"); if (b) b.disabled = false; }
+
+// --- Match game ---
+function initMatchGame() {
+  const g = document.getElementById("matchGame");
+  if (!g) return;
+  g.innerHTML = `<div><p style="margin-bottom:8px;color:var(--muted)">Items — click one, then a bucket:</p>
+    ${MATCH_PAIRS.map((p, i) => `<div class="match-item" data-idx="${i}" onclick="pickMatchItem(${i})">${p.item}</div>`).join("")}
+  </div><div><p style="margin-bottom:8px;color:var(--muted)">Buckets:</p>
+    <div class="match-item" onclick="pickMatchBucket('tech')">${BUCKETS.tech}</div>
+    <div class="match-item" onclick="pickMatchBucket('uses')">${BUCKETS.uses}</div>
+  </div>`;
+}
+function pickMatchItem(i) {
+  matchSelected = i;
+  document.querySelectorAll(".match-item[data-idx]").forEach(el => el.classList.toggle("selected", +el.dataset.idx === i));
+}
+function pickMatchBucket(bucket) {
+  if (matchSelected === null) return;
+  const correct = MATCH_PAIRS[matchSelected].bucket === bucket;
+  const fb = document.getElementById("matchFeedback");
+  if (fb) fb.textContent = correct ? "✓ Correct! " + MATCH_PAIRS[matchSelected].item + " → " + BUCKETS[bucket] : "✗ Not quite — is it the technology itself, or something that USES it?";
+  matchSelected = null;
+  document.querySelectorAll(".match-item").forEach(el => el.classList.remove("selected"));
+}
+
+// --- App cards ---
+function initAppCards() {
+  const apps = [
+    { t: "📦 Supply Chain", d: "Track goods from factory to shelf. Every handoff recorded immutably — no faked origins." },
+    { t: "🗳 Voting", d: "Each vote is a transparent, tamper-resistant transaction that anyone can audit." },
+    { t: "📜 Smart Contracts", d: "Self-executing 'if this, then that' code on-chain — agreements that enforce themselves." },
+    { t: "💳 Loyalty / DeFi", d: "Points and financial services without a central middleman — exactly the Orange case study." }
+  ];
+  const c = document.getElementById("appCards");
+  if (!c) return;
+  c.innerHTML = apps.map(a =>
+    `<div class="card clickable" onclick="this.classList.toggle('revealed');var d=this.querySelector('.desc');d.style.display=d.style.display==='block'?'none':'block'">
+      <h4>${a.t}</h4><p class="desc" style="display:none">${a.d}</p><p style="color:var(--muted);font-size:13px;margin:0">click to reveal</p>
+    </div>`).join("");
+}
+
+// --- Terminology ---
+function initTerms() {
+  const g = document.getElementById("termGrid");
+  if (!g) return;
+  const defs = [...TERMS].sort(() => Math.random() - 0.5);
+  g.innerHTML = `<div>${TERMS.map((t, i) => `<div class="term-row"><span class="term-word" data-term="${i}" onclick="selectTerm(${i})">${t.term}</span></div>`).join("")}</div>
+    <div>${defs.map(t => `<div class="term-def" data-def-idx="${TERMS.indexOf(t)}" onclick="matchTerm(${TERMS.indexOf(t)})">${t.def}</div>`).join("")}</div>`;
+}
+function selectTerm(i) {
+  selectedTerm = i;
+  document.querySelectorAll(".term-word").forEach(el => { el.style.color = +el.dataset.term === i ? "var(--gold)" : "var(--mint)"; });
+}
+function matchTerm(defIdx) {
+  if (selectedTerm === null) return;
+  const el = document.querySelector(`[data-def-idx="${defIdx}"]`);
+  if (defIdx === selectedTerm) {
+    if (el) { el.style.borderColor = "var(--emerald)"; el.style.background = "rgba(16,185,129,.14)"; }
+  } else if (el) {
+    el.style.borderColor = "var(--danger)";
+    setTimeout(() => { el.style.borderColor = ""; el.style.background = ""; }, 800);
+  }
+  selectedTerm = null;
+  document.querySelectorAll(".term-word").forEach(el => { el.style.color = "var(--mint)"; });
+}
+
+// --- Break timer ---
+function fmtTime(s) { const m = Math.floor(s / 60), sec = s % 60; return `${m}:${sec.toString().padStart(2, "0")}`; }
+function startBreakTimer() {
+  if (breakInterval) return;
+  breakInterval = setInterval(() => {
+    breakSeconds--;
+    const el = document.getElementById("breakTimer");
+    if (el) el.textContent = fmtTime(breakSeconds);
+    if (breakSeconds <= 0) { pauseBreakTimer(); if (el) el.textContent = "Time's up!"; }
+  }, 1000);
+}
+function pauseBreakTimer() { clearInterval(breakInterval); breakInterval = null; }
+function resetBreakTimer() { pauseBreakTimer(); breakSeconds = 20 * 60; const el = document.getElementById("breakTimer"); if (el) el.textContent = "20:00"; }
+
+// --- Quiz ---
+function initQuiz() {
+  const c = document.getElementById("quizContainer");
+  if (!c) return;
+  c.innerHTML = QUIZ.map((q, i) => `
+    <div class="quiz-q">
+      <strong>${i + 1}. ${q.q}</strong>
+      <div class="quiz-options">${q.opts.map((o, j) => `<div class="quiz-opt" data-q="${i}" data-opt="${j}" onclick="pickQuiz(${i},${j})">${String.fromCharCode(65 + j)}. ${o}</div>`).join("")}</div>
+    </div>`).join("");
+  const saved = localStorage.getItem("lesson1Quiz");
+  if (saved) document.getElementById("quizScore").textContent = "Last score: " + saved + "/5";
+}
+function pickQuiz(qi, oi) {
+  quizAnswers[qi] = oi;
+  document.querySelectorAll(`.quiz-opt[data-q="${qi}"]`).forEach(el => { el.style.borderColor = +el.dataset.opt === oi ? "var(--mint)" : ""; });
+}
+function submitQuiz() {
+  let score = 0;
+  QUIZ.forEach((q, i) => {
+    document.querySelectorAll(`.quiz-opt[data-q="${i}"]`).forEach(el => {
+      const oi = +el.dataset.opt;
+      el.classList.remove("correct", "incorrect");
+      if (oi === q.ans) el.classList.add("correct");
+      else if (quizAnswers[i] === oi) el.classList.add("incorrect");
+    });
+    if (quizAnswers[i] === q.ans) score++;
+  });
+  document.getElementById("quizScore").textContent = `Score: ${score} / 5`;
+  localStorage.setItem("lesson1Quiz", score);
+}
+
+// --- Exports ---
+Object.assign(window, {
+  addLedgerTx, resetLedger, broadcastTx, tamperNode, resetNodes,
+  onHashInput, avalancheDemo, answerBlockQuestion, tamperChain, resetChain,
+  txLifeNext, txLifePrev, txLifeReset, txLifeGo, startMining, stopMining,
+  pickMatchItem, pickMatchBucket,
+  selectTerm, matchTerm, startBreakTimer, pauseBreakTimer, resetBreakTimer,
+  pickQuiz, submitQuiz
+});
+
+// --- Init ---
+document.getElementById("prevBtn").onclick = () => go(-1);
+document.getElementById("nextBtn").onclick = () => go(1);
+document.getElementById("notesBtn").onclick = () => document.getElementById("notesPanel").classList.toggle("open");
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  if (e.key === "n" || e.key === "N") document.getElementById("notesPanel").classList.toggle("open");
+});
+
+spawnOrbs();
+buildProgressBar();
+buildSlides();
+initNodeLedgers();
+initBlockBuilder();
+initMatchGame();
+initAppCards();
+initTerms();
+initQuiz();
+renderLedger();
+updateUI();
+</script>
+</body>
+</html>

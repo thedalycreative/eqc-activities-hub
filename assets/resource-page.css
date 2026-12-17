@@ -1,0 +1,92 @@
+/* Shared bits for the hub's resource pages (Wireframing, Zoom Backgrounds, Bootstrap Templates).
+   They sit on top of hub.css, so the game-show look comes from there. */
+
+.rp-toolbar { justify-content: flex-start; margin-top: 0; }
+
+/* "On this page" jump pills under the sign */
+.rp-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: -24px 0 clamp(32px, 4vw, 48px); }
+.rp-jump .pill { min-height: 44px; padding: 6px 18px 4px; font-size: 1.05rem; text-decoration: none; box-shadow: 0 4px 0 var(--ink); }
+.rp-jump .pill:hover { transform: translateY(-2px); }
+
+.rp-lede { max-width: 72ch; margin: 0 0 24px; font-size: 1.2rem; }
+.rp-lede code, .rp-note code { padding: 0 6px; background: rgba(255, 248, 231, .14); border-radius: 6px; }
+
+/* A responsive grid of cards */
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(18px, 2.4vw, 26px); align-items: stretch; }
+.rp-grid > .card + .card { margin-top: 0; } /* hub.css spaces stacked cards; the grid gap does it here */
+.rp-grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.rp-card { display: flex; flex-direction: column; gap: 8px; }
+.rp-card h3 { margin: 0; font-size: 1.35rem; }
+.rp-card p { margin: 0; }
+.rp-card .rp-emoji { font-size: 2.6rem; line-height: 1; }
+.rp-card .row { margin-top: auto; padding-top: 6px; }
+.rp-card .btn { min-height: 42px; font-size: 1rem; box-shadow: 0 4px 0 var(--ink); }
+
+/* Big preview pictures inside cards */
+.rp-shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
+a:has(> .rp-shot):focus-visible { outline: 4px solid var(--bulb); outline-offset: 3px; border-radius: 16px; }
+
+/* Links out to good resources */
+.rp-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.rp-link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  align-items: center;
+  height: 100%;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--c, var(--paper));
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform .1s ease;
+}
+.rp-link:hover { transform: translateY(-2px); }
+.rp-link:focus-visible { outline: 4px solid var(--bulb); outline-offset: 3px; }
+.rp-link .rp-emoji { grid-row: span 2; font-size: 2rem; line-height: 1; }
+.rp-link strong { font-size: 1.15rem; line-height: 1.15; }
+.rp-link small { font-size: .98rem; font-weight: 600; line-height: 1.3; opacity: .8; }
+
+/* Copy-and-paste code box */
+.rp-code { position: relative; margin: 0; }
+.rp-code pre {
+  margin: 0;
+  max-height: 520px;
+  overflow: auto;
+  padding: 18px 18px 18px 20px;
+  font: 500 .95rem/1.55 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-ligatures: none;
+  white-space: pre;
+  color: #F5F0FF;
+  background: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+}
+.rp-code .btn { position: absolute; top: 12px; right: 12px; min-height: 40px; font-size: .95rem; box-shadow: 0 3px 0 #000; }
+
+/* Ticked-off checklist with a progress count */
+.rp-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rp-check label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.rp-check input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--teal); cursor: pointer; }
+.rp-check small { display: block; font-weight: 600; opacity: .7; }
+.rp-check:has(input:checked) label { background: #E2F7C9; }
+.rp-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-weight: 800; font-size: 1.15rem; }
+.rp-progress .bar { flex: 1; height: 16px; overflow: hidden; background: #fff; border: 3px solid var(--ink); border-radius: 999px; }
+.rp-progress .bar span { display: block; height: 100%; width: var(--done, 0%); background: var(--lime); transition: width .25s ease; }
+
+.rp-note { margin: 16px 0 0; font-weight: 600; }
+.rp-foot { margin-top: 64px; text-align: center; font-size: 1rem; color: rgba(255, 248, 231, .75); }
