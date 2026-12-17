@@ -1,6 +1,6 @@
 // Trivia Live: one page for the trainer (presenter) and the players (?mode=player).
 import { categories, makeQuizQuestions } from '../quiz-bank.js';
-import { createSession, id, joinSession, listen, listenSession, makeCode, write } from '../activity-store.js';
+import { createSession, id, joinSession, listen, listenSession, makeCode, write } from '../trivia-store.js';
 import { esc, requireTrainer, isTrainer, qrBlock, toast, celebrate } from './hub.js';
 import { play, startMusic, stopMusic, muteButton } from './sound.js';
 import { scoreFor, answerKey, answerCounts, leaderboard, rankShifts, streakFor } from './trivia-logic.js';
@@ -81,7 +81,7 @@ function renderSetup() {
     try {
       const questions = makeQuizQuestions(chosen, count);
       const newCode = makeCode();
-      await createSession('trivia', newCode);
+      await createSession('quiz', newCode); // the trivia project only takes game type 'quiz'
       await write(`${activity(newCode)}/state`, { status: 'lobby', game: 'trivia', categories: chosen, questions, questionIndex: -1, questionStartedAt: null, seconds, scores: {} });
       location.href = `/quiz.html?mode=presenter&code=${newCode}`;
     } catch (e) {
@@ -291,14 +291,14 @@ function renderJoin() {
   app.innerHTML = `
     <section class="card">
       <form id="join-form" novalidate>
-        <label class="field"><span>Your name</span><input name="name" maxlength="30" required autocomplete="given-name" placeholder="Alex"></label>
+        <label class="field"><span>Your name</span><input name="name" maxlength="24" required autocomplete="given-name" placeholder="Alex"></label>
         <div id="join-error"></div>
         <button class="btn btn-big btn-bulb btn-block" id="join">Join the game</button>
       </form>
     </section>`;
   app.querySelector('#join-form').onsubmit = async e => {
     e.preventDefault();
-    const name = String(new FormData(e.target).get('name') || '').trim();
+    const name = String(new FormData(e.target).get('name') || '').trim().slice(0, 24); // the trivia database allows 24
     const err = app.querySelector('#join-error');
     if (!name) { err.innerHTML = '<div class="error-box">Type your name first.</div>'; return; }
     if (!session.game) { err.innerHTML = '<div class="error-box">That game code isn\'t running. Check the big screen.</div>'; return; }

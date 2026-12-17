@@ -38,7 +38,8 @@ function query(table) {
   return api;
 }
 
-export function createClient() {
+export function createClient(url) {
+  (sb.projects ||= []).push(url);
   return {
     from: table => query(table),
     channel(name) {

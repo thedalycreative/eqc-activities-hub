@@ -279,7 +279,7 @@ Live data goes through **Supabase**, and one small **Vercel Function** talks to 
 ```mermaid
 flowchart LR
   BS["🖥️ Big screen<br/>index.html · quiz.html"]
-  DB[("Supabase<br/>activity_items<br/>game_sessions · game_players")]
+  DB[("Supabase<br/>master-general · trivia<br/>activity_items<br/>game_sessions · game_players")]
   PH["📱 Student phones<br/>class-games/*.html<br/>quiz.html?mode=player"]
   AI["/api/ai<br/>Vercel Function"]
   GW["Vercel AI Gateway<br/>claude-haiku-5.5"]
@@ -305,19 +305,29 @@ flowchart LR
 | `assets/lie-bank.js` | The backup lies used if the AI is unavailable |
 | `class-games/*.html` | The student phone pages: `emoji`, `truths`, `note`, `battle`, `picker` |
 | `api/ai.mjs` | The Vercel Function that asks the AI for a lie or a battle reply |
-| `activity-store.js` | Reading, writing and live-listening to Supabase |
+| `store-core.js` | Reading, writing and live-listening to Supabase, plus which project is which |
+| `activity-store.js` | The hub's data, in the **master-general** project (every page except Trivia) |
+| `trivia-store.js` | Trivia Live's data, in the **trivia** project |
 | `assets/vendor/` | Bundled libraries: QR codes (qrcode-generator), confetti (canvas-confetti), the emoji picker (emoji-picker-element) |
 
 ### Data
 
-Everything lives in three Supabase tables (see `supabase-schema.sql`):
+Live data is split across two Supabase projects. Each has the same three tables:
+
+| Supabase project | Used by | Tables set up by |
+|---|---|---|
+| **master-general** | The hub and every page on it: noticeboard, notes, Name Picker, Prompt Battle, Yearbook Wall | `supabase-schema.sql` |
+| **trivia** | Trivia Live only | `supabase-trivia-schema.sql` (for reference; it was already set up) |
 
 - `activity_items` is a simple key-value store: one row per card, name or answer, grouped by activity.
-  - Noticeboard: `emoji`, `truths`
+  - Noticeboard: `emoji`, `truths`, `note`
   - Name Picker: `picker`
+  - Yearbook Wall: `yearbook`
   - One game of Prompt Battle: `battle-ABCD`
-  - One game of Trivia: `quiz-ABCD`
+  - One game of Trivia: `quiz-ABCD` (in the trivia project)
 - `game_sessions` and `game_players` hold the 4-letter game codes and who has joined.
+
+Students don't log in, so the tables let anyone read and post, like a classroom whiteboard. Buttons that change things for everyone are guarded by the trainer PIN in the page. The project addresses and publishable keys are in `store-core.js`.
 
 Live updates use Supabase Realtime. Screens also re-read the data when a phone wakes up or reconnects, so nobody gets stuck on an old screen.
 

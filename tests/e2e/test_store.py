@@ -64,3 +64,19 @@ def test_a_slow_old_answer_does_not_overwrite_a_newer_one(store_page):
     }""")
     store_page.wait_for_timeout(700)
     assert last(store_page) == ["a", "b"]
+
+
+# ── Which Supabase project each page talks to ─────────────────
+
+MASTER = "https://lnhcwzcbdrawobiejhat.supabase.co"   # master-general
+TRIVIA = "https://cwkmscuoyeevzwjrhsmc.supabase.co"   # trivia
+
+
+def test_hub_store_uses_master_general(store_page):
+    assert store_page.evaluate("window.__sb.projects") == [MASTER]
+
+
+def test_trivia_store_uses_the_trivia_project(store_page):
+    store_page.evaluate("import('/trivia-store.js')")
+    store_page.wait_for_function("window.__sb.projects.length === 2")
+    assert store_page.evaluate("window.__sb.projects") == [MASTER, TRIVIA]

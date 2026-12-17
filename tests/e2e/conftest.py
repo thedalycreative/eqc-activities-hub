@@ -72,6 +72,7 @@ def context(browser, base_url, ai_mock, motion):
         route.fulfill(status=ai_mock["status"], content_type="application/json", body=json.dumps(ai_mock["body"]))
 
     ctx.route("**/activity-store.js", fake_store)
+    ctx.route("**/trivia-store.js", fake_store)
     ctx.route("**/api/ai", ai)
     def cdn(route):
         url = route.request.url

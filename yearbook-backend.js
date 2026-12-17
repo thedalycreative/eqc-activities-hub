@@ -1,6 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const supabase = createClient("https://rkmagkdredobeexuctvr.supabase.co", "sb_publishable_iB1KJjbVw2flVNH3wpNaqQ_U1fHMW1t");
+// The Yearbook Wall's tiles, stored with the rest of the hub in the Supabase project "master-general".
+import { supabase } from "./activity-store.js";
 const rows = async () => {
   const { data, error } = await supabase.from("activity_items").select("item_id,payload").eq("activity", "yearbook");
   if (error) throw error;
