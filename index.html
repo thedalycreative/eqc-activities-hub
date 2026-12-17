@@ -1,167 +1,223 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EQC Activities Hub</title>
   <meta name="description" content="Every EQC classroom game, activity and Bootstrap clone site in one place. Pick a tile to start.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Light or dark, picked before the page paints: a saved choice wins, otherwise copy the computer's setting. -->
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem('eqc-theme'); } catch (e) {}
+      const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.bsTheme = saved === 'light' || saved === 'dark' ? saved : system;
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Bootstrap 5.3 from the CDN, then the hub's game-show look on top of it -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/hub.css">
   <link rel="stylesheet" href="assets/home.css">
 </head>
 <body>
-  <main class="page">
-    <header class="marquee">
-      <h1>EQC Activities Hub</h1>
-      <p>Pick a tile to start.</p>
+  <div class="hub-shell">
+
+    <!-- Top bar: the sign, the five tabs, and the trainer buttons -->
+    <header class="navbar hub-bar">
+      <div class="marquee hub-sign">
+        <h1>EQC Activities Hub</h1>
+      </div>
+
+      <ul class="nav nav-pills hub-tabs" id="hub-tabs" role="tablist" aria-label="Hub sections">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link t-bulb active" id="tab-games" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#games" aria-controls="games" aria-selected="true"
+                  aria-keyshortcuts="1"><span aria-hidden="true">🎮</span> Games</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link t-cork" id="tab-noticeboard" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#noticeboard" aria-controls="noticeboard" aria-selected="false"
+                  aria-keyshortcuts="2"><span aria-hidden="true">📌</span> Noticeboard</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link t-sky" id="tab-picker" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#picker" aria-controls="picker" aria-selected="false"
+                  aria-keyshortcuts="3"><span aria-hidden="true">🎰</span> Name Picker</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link t-lime" id="tab-activities" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#activities" aria-controls="activities" aria-selected="false"
+                  aria-keyshortcuts="4"><span aria-hidden="true">🧩</span> Activities</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link t-teal" id="tab-clones" type="button" role="tab"
+                  data-bs-toggle="pill" data-bs-target="#clones" aria-controls="clones" aria-selected="false"
+                  aria-keyshortcuts="5"><span aria-hidden="true">🧬</span> Clone sites</button>
+        </li>
+      </ul>
+
+      <!-- home.js adds the trainer lock, the mute button and the light/dark switch here -->
+      <div class="hub-controls" id="toolbar"></div>
     </header>
 
-    <div class="toolbar" id="toolbar"></div>
+    <!-- One tab panel fills the screen at a time -->
+    <main class="tab-content hub-panels">
 
-    <section class="group" id="games" aria-labelledby="g-games">
-      <h2 id="g-games">Games</h2>
-      <ul class="tiles">
-        <li>
-          <a class="tile t-orange" href="/quiz.html" data-game="trivia">
-            <span class="emoji" aria-hidden="true">🏆</span>
-            <h3>Trivia Live</h3>
-            <p>Kahoot-style classroom trivia with QR joining, speed points and a podium.</p>
-          </a>
-        </li>
-        <li>
-          <button class="tile t-bulb" data-game="emoji">
-            <span class="emoji" aria-hidden="true">😀</span>
-            <h3>Emoji Guess</h3>
-            <p>Students build an emoji clue. You reveal the answer.</p>
-          </button>
-        </li>
-        <li>
-          <button class="tile t-pink" data-game="truths">
-            <span class="emoji" aria-hidden="true">🎭</span>
-            <h3>Two Truths &amp; A Lie</h3>
-            <p>Two truths from them, one sneaky lie from the AI.</p>
-          </button>
-        </li>
-        <li>
-          <button class="tile t-teal" data-game="battle">
-            <span class="emoji" aria-hidden="true">🤖</span>
-            <h3>Prompt Battle</h3>
-            <p>Write prompts, let the AI answer, vote for the best.</p>
-          </button>
-        </li>
-        <li>
-          <button class="tile t-sky" data-game="picker">
-            <span class="emoji" aria-hidden="true">🎰</span>
-            <h3>Name Picker</h3>
-            <p>Slot machine or claw: who's answering next?</p>
-          </button>
-        </li>
-      </ul>
-    </section>
+      <section class="tab-pane fade show active hub-pane" id="games" role="tabpanel" aria-labelledby="tab-games" tabindex="0">
+        <h2 class="visually-hidden">Games</h2>
+        <ul class="tiles games-tiles">
+          <li>
+            <a class="tile t-orange" href="/quiz.html" data-game="trivia">
+              <span class="emoji" aria-hidden="true">🏆</span>
+              <h3>Trivia Live</h3>
+              <p>Kahoot-style classroom trivia with QR joining, speed points and a podium.</p>
+            </a>
+          </li>
+          <li>
+            <button class="tile t-bulb" data-game="emoji">
+              <span class="emoji" aria-hidden="true">😀</span>
+              <h3>Emoji Guess</h3>
+              <p>Students build an emoji clue. You reveal the answer.</p>
+            </button>
+          </li>
+          <li>
+            <button class="tile t-pink" data-game="truths">
+              <span class="emoji" aria-hidden="true">🎭</span>
+              <h3>Two Truths &amp; A Lie</h3>
+              <p>Two truths from them, one sneaky lie from the AI.</p>
+            </button>
+          </li>
+          <li>
+            <button class="tile t-teal" data-game="battle">
+              <span class="emoji" aria-hidden="true">🤖</span>
+              <h3>Prompt Battle</h3>
+              <p>Write prompts, let the AI answer, vote for the best.</p>
+            </button>
+          </li>
+          <li>
+            <button class="tile t-sky" data-game="picker">
+              <span class="emoji" aria-hidden="true">🎰</span>
+              <h3>Name Picker</h3>
+              <p>Slot machine or claw: who's answering next?</p>
+            </button>
+          </li>
+        </ul>
+        <p class="phone-hint"><span aria-hidden="true">📱</span> Students play on their phones: start a game, then scan the QR code on this screen.</p>
+      </section>
 
-    <section class="group" id="noticeboard-group" aria-labelledby="g-board">
-      <h2 id="g-board">Noticeboard</h2>
-      <div id="noticeboard"></div>
-    </section>
+      <section class="tab-pane fade hub-pane" id="noticeboard" role="tabpanel" aria-labelledby="tab-noticeboard" tabindex="0">
+        <h2 class="visually-hidden">Noticeboard</h2>
+        <div id="noticeboard-root"></div>
+      </section>
 
-    <section class="group" id="picker" aria-labelledby="g-picker">
-      <h2 id="g-picker">Name Picker</h2>
-      <div id="picker-root"></div>
-    </section>
+      <section class="tab-pane fade hub-pane" id="picker" role="tabpanel" aria-labelledby="tab-picker" tabindex="0">
+        <h2 class="visually-hidden">Name Picker</h2>
+        <div id="picker-root"></div>
+      </section>
 
-    <section class="group" aria-labelledby="g-activities">
-      <h2 id="g-activities">Class activities</h2>
-      <ul class="tiles">
-        <li>
-          <a class="tile t-orange" href="/hiring-generator/">
-            <span class="emoji" aria-hidden="true">🎬</span>
-            <h3>Bootstrap Hiring Ceremony</h3>
-            <p>Turn handing out Bootstrap projects into a live reveal.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-sky" href="/yearbook-wall/wall.html">
-            <span class="emoji" aria-hidden="true">📸</span>
-            <h3>Yearbook Wall</h3>
-            <p>Students build a tile and it pops up live on the projector.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-lime" href="/quokka-careers/">
-            <span class="emoji" aria-hidden="true">🦘</span>
-            <h3>Quokka Careers</h3>
-            <p>Apply for ridiculous jobs, then roleplay the interview.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-tomato" href="/flexbox-exercise/flexbox_starter.html">
-            <span class="emoji" aria-hidden="true">📦</span>
-            <h3>Flexbox Practice</h3>
-            <p>Live-code it, play in the playground, then park the cars with flexbox.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-pink" href="/readme-builder/">
-            <span class="emoji" aria-hidden="true">📝</span>
-            <h3>README Builder</h3>
-            <p>Tick a few boxes, copy a prompt, and let AI write your project’s README.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-teal" href="/icon-lab/">
-            <span class="emoji" aria-hidden="true">🔣</span>
-            <h3>Icon Lab</h3>
-            <p>Use icons, make them accessible, then play “What’s this icon for?”.</p>
-          </a>
-        </li>
-      </ul>
-    </section>
+      <section class="tab-pane fade hub-pane" id="activities" role="tabpanel" aria-labelledby="tab-activities" tabindex="0">
+        <h2 class="visually-hidden">Class activities</h2>
+        <ul class="tiles activity-tiles">
+          <li>
+            <a class="tile t-orange" href="/hiring-generator/">
+              <span class="emoji" aria-hidden="true">🎬</span>
+              <h3>Bootstrap Hiring Ceremony</h3>
+              <p>Turn handing out Bootstrap projects into a live reveal.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-sky" href="/yearbook-wall/wall.html">
+              <span class="emoji" aria-hidden="true">📸</span>
+              <h3>Yearbook Wall</h3>
+              <p>Students build a tile and it pops up live on the projector.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-lime" href="/quokka-careers/">
+              <span class="emoji" aria-hidden="true">🦘</span>
+              <h3>Quokka Careers</h3>
+              <p>Apply for ridiculous jobs, then roleplay the interview.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-tomato" href="/flexbox-exercise/flexbox_starter.html">
+              <span class="emoji" aria-hidden="true">📦</span>
+              <h3>Flexbox Practice</h3>
+              <p>Live-code it, play in the playground, then park the cars with flexbox.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-pink" href="/readme-builder/">
+              <span class="emoji" aria-hidden="true">📝</span>
+              <h3>README Builder</h3>
+              <p>Tick a few boxes, copy a prompt, and let AI write your project’s README.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-teal" href="/icon-lab/">
+              <span class="emoji" aria-hidden="true">🔣</span>
+              <h3>Icon Lab</h3>
+              <p>Use icons, make them accessible, then play “What’s this icon for?”.</p>
+            </a>
+          </li>
+        </ul>
+      </section>
 
-    <section class="group" id="clones" aria-labelledby="g-clones">
-      <h2 id="g-clones">Bootstrap clone sites</h2>
-      <p class="clones-note">Download one to your computer with the <a href="https://github.com/thedalycreative/eqc-activities-hub#bootstrap-clone-sites-get-one-on-your-computer" target="_blank" rel="noopener">VS Code commands in the README</a>, then open <code>index.html</code> with Live Server.</p>
-      <ul class="tiles">
-        <li>
-          <a class="tile t-sky" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-apple" target="_blank" rel="noopener">
-            <span class="external">GitHub ↗</span>
-            <span class="emoji" aria-hidden="true">🍏</span>
-            <h3>Apple</h3>
-            <p>A multi-page Bootstrap 5 build, commented line by line.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-teal" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-nib-health" target="_blank" rel="noopener">
-            <span class="external">GitHub ↗</span>
-            <span class="emoji" aria-hidden="true">🩺</span>
-            <h3>nib Health</h3>
-            <p>Three pages of health cover layouts.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-orange" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-skywings" target="_blank" rel="noopener">
-            <span class="external">GitHub ↗</span>
-            <span class="emoji" aria-hidden="true">🏝️</span>
-            <h3>Skywings Resorts</h3>
-            <p>A luxury travel site with destinations, packages and a blog.</p>
-          </a>
-        </li>
-        <li>
-          <a class="tile t-lime" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-forbidden-forrest" target="_blank" rel="noopener">
-            <span class="external">GitHub ↗</span>
-            <span class="emoji" aria-hidden="true">🌲</span>
-            <h3>Forbidden Forest</h3>
-            <p>The night-time forest trail experience, rebuilt in Bootstrap.</p>
-          </a>
-        </li>
-      </ul>
-    </section>
+      <section class="tab-pane fade hub-pane" id="clones" role="tabpanel" aria-labelledby="tab-clones" tabindex="0">
+        <h2 class="visually-hidden">Bootstrap clone sites</h2>
+        <p class="clones-note">Download one to your computer with the <a href="https://github.com/thedalycreative/eqc-activities-hub#bootstrap-clone-sites-get-one-on-your-computer" target="_blank" rel="noopener">VS Code commands in the README</a>, then open <code>index.html</code> with Live Server.</p>
+        <ul class="tiles clone-tiles">
+          <li>
+            <a class="tile t-sky" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-apple" target="_blank" rel="noopener">
+              <span class="external">GitHub ↗</span>
+              <span class="emoji" aria-hidden="true">🍏</span>
+              <h3>Apple</h3>
+              <p>A multi-page Bootstrap 5 build, commented line by line.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-teal" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-nib-health" target="_blank" rel="noopener">
+              <span class="external">GitHub ↗</span>
+              <span class="emoji" aria-hidden="true">🩺</span>
+              <h3>nib Health</h3>
+              <p>Three pages of health cover layouts.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-orange" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-skywings" target="_blank" rel="noopener">
+              <span class="external">GitHub ↗</span>
+              <span class="emoji" aria-hidden="true">🏝️</span>
+              <h3>Skywings Resorts</h3>
+              <p>A luxury travel site with destinations, packages and a blog.</p>
+            </a>
+          </li>
+          <li>
+            <a class="tile t-lime" href="https://github.com/thedalycreative/eqc-activities-hub/tree/main/bootstrap-clone-forbidden-forrest" target="_blank" rel="noopener">
+              <span class="external">GitHub ↗</span>
+              <span class="emoji" aria-hidden="true">🌲</span>
+              <h3>Forbidden Forest</h3>
+              <p>The night-time forest trail experience, rebuilt in Bootstrap.</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
 
-    <footer>
-      Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes
+    <footer class="hub-foot">
+      <span>Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes</span>
+      <span class="keys-hint">Press <kbd>1</kbd> to <kbd>5</kbd> to switch tabs</span>
     </footer>
-  </main>
+  </div>
+
+  <!-- Bootstrap's JavaScript runs the tabs -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script type="module" src="assets/home.js"></script>
 </body>
 </html>

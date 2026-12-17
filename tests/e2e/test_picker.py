@@ -1,5 +1,5 @@
 import pytest
-from conftest import rows, seed, unlock
+from conftest import rows, seed, show_tab, unlock
 
 
 def names(page):
@@ -13,7 +13,8 @@ def add(page, text):
 
 def home(page, base_url):
     page.goto(f"{base_url}/")
-    page.wait_for_selector("#picker-root .picker-wrap")
+    page.wait_for_selector("#picker-root .picker-wrap", state="attached")
+    show_tab(page, "picker")
 
 
 def spin(page):

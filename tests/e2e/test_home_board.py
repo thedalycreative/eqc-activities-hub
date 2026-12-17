@@ -1,4 +1,4 @@
-from conftest import rows, seed, unlock
+from conftest import rows, seed, show_tab, unlock
 
 EMOJI = {
     "emoji-1": {"contributor": "Sam", "category": "Movie", "answer": "The Lion King",
@@ -17,6 +17,7 @@ def open_home(page, base_url):
     seed(page, "emoji", EMOJI)
     seed(page, "truths", TRUTHS)
     page.wait_for_function("document.querySelectorAll('#noticeboard .nb-card').length === 2")
+    show_tab(page, "noticeboard")
 
 
 def tap_pin(page):
@@ -92,7 +93,7 @@ def test_board_escapes_html(page, base_url):
     page.goto(f"{base_url}/")
     seed(page, "emoji", {"emoji-x": {"contributor": "<img src=x onerror=alert(1)>", "category": "Movie",
                                       "answer": "<b>bold</b>", "clue": "😀", "submittedAt": 5, "revealed": True}})
-    page.wait_for_selector("#noticeboard .nb-card")
+    page.wait_for_selector("#noticeboard .nb-card", state="attached")
     assert page.locator("#noticeboard img").count() == 0
     assert page.locator("#noticeboard b").count() == 0
     assert "<img src=x onerror=alert(1)>" in page.inner_text("#noticeboard")
@@ -112,7 +113,8 @@ def test_join_qr_modal(page, base_url):
     modal = page.locator(".modal")
     assert modal.locator("svg").count() >= 1
     assert "localhost:8765/class-games/emoji.html" in modal.inner_text()
-    assert "Entries appear on the noticeboard below" in modal.inner_text()
+    assert "Entries pop up on the Noticeboard tab" in modal.inner_text()
+    page.wait_for_selector("#noticeboard.active.show")  # the board is open behind the pop-up
 
 
 def test_home_has_no_console_errors(page, context, base_url):

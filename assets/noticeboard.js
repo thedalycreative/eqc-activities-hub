@@ -5,8 +5,8 @@ import { esc, requireTrainer, openModal, qrBlock, celebrate, toast } from './hub
 import { play } from './sound.js';
 
 const JOIN = {
-  emoji: { path: '/class-games/emoji.html', title: '😀 Emoji Guess', copy: 'Entries appear on the noticeboard below' },
-  truths: { path: '/class-games/truths.html', title: '🎭 Two Truths & A Lie', copy: 'Entries appear on the noticeboard below' },
+  emoji: { path: '/class-games/emoji.html', title: '😀 Emoji Guess', copy: 'Entries pop up on the Noticeboard tab' },
+  truths: { path: '/class-games/truths.html', title: '🎭 Two Truths & A Lie', copy: 'Entries pop up on the Noticeboard tab' },
   picker: { path: '/class-games/picker.html', title: '🎰 Name Picker', copy: 'Add your name to the picker' }
 };
 

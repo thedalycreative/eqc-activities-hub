@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PORT = 8765
 BASE = f"http://localhost:{PORT}"
 FAKE_STORE = (Path(__file__).parent / "fake-store.js").read_text()
+CDN_CACHE = {}  # jsDelivr files (Bootstrap and friends), fetched once per test run
 PIN_HASH = "a1fb4e703a9ef1fa4936801721ff285a97ac85330856674412e054892afe6972"
 
 
@@ -72,6 +73,15 @@ def context(browser, base_url, ai_mock, motion):
 
     ctx.route("**/activity-store.js", fake_store)
     ctx.route("**/api/ai", ai)
+    def cdn(route):
+        url = route.request.url
+        if url not in CDN_CACHE:
+            res = route.fetch()
+            CDN_CACHE[url] = (res.status, res.headers.get("content-type", ""), res.body())
+        status, ctype, body = CDN_CACHE[url]
+        route.fulfill(status=status, content_type=ctype, body=body, headers={"access-control-allow-origin": "*"})
+
+    ctx.route("https://cdn.jsdelivr.net/**", cdn)
     ctx.route("https://fonts.googleapis.com/**", lambda r: r.abort())
     ctx.route("https://fonts.gstatic.com/**", lambda r: r.abort())
 
@@ -92,6 +102,12 @@ def page(context):
 def unlock(context):
     """Pretend the trainer already entered the PIN on this computer."""
     context.add_init_script(f"try {{ localStorage.setItem('eqc-trainer', '{PIN_HASH}') }} catch (e) {{}}")
+
+
+def show_tab(page, name):
+    """Open one of the home page tabs: games, noticeboard, picker, activities or clones."""
+    page.click(f"#tab-{name}")
+    page.wait_for_selector(f"#{name}.active.show")
 
 
 def seed(page, activity, items):

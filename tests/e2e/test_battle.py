@@ -187,6 +187,6 @@ def test_battle_can_be_ended_from_any_screen(context, base_url):
         f"JSON.parse(localStorage.getItem('fake-db')).rows['battle-{code}'].state.status === 'finished'")
     assert stage.evaluate("localStorage.getItem('eqc-battle-code')") is None
     stage.reload()
-    stage.wait_for_selector("#noticeboard")
+    stage.wait_for_selector("#games.active")
     stage.wait_for_timeout(500)
     assert stage.locator(".battle-stage").count() == 0

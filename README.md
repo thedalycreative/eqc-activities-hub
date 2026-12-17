@@ -4,6 +4,8 @@ Every EQC classroom game, activity and Bootstrap clone site in one place.
 
 The home page is the **trainer's big screen**: put it on the projector (or share it on the call), and students join each game from their phones by scanning a QR code. No student logins, no apps to install.
 
+It's a simple Bootstrap page with five tabs (Games, Noticeboard, Name Picker, Activities, Clone sites). Each tab fills the screen, so nothing needs scrolling on the projector.
+
 **Live:** https://eqc-activities-hub.vercel.app
 
 ![The home page](docs/media/home.png)
@@ -27,13 +29,13 @@ The home page is the **trainer's big screen**: put it on the projector (or share
 ## How a class session works
 
 1. Open **https://eqc-activities-hub.vercel.app** on the computer connected to the projector.
-2. Click a game tile. A big **QR code** and short link appear.
+2. Pick a tab along the top (or press **1** to **5**), then click a tile. A big **QR code** and short link appear.
 3. Students scan it with their phone camera (or type the link) and play on their phones. Everything they send shows up live on the big screen.
 4. Buttons that change things for everyone ask for the [trainer PIN](#trainer-pin) the first time.
 
 Online class? Share the home page on the call. Every QR code also shows a short link and a 4-letter code that students can type.
 
-The 🔊 button in the top corner mutes all music and sound effects.
+The 🔊 button in the top corner mutes all music and sound effects. The ☀️/🌙 button switches between light and dark: it copies the computer's setting until you pick one, and remembers your pick.
 
 ---
 
@@ -73,7 +75,7 @@ On students' phones:
 
 ### 📌 The noticeboard: Emoji Guess and Two Truths & A Lie
 
-The noticeboard is always on the home page. Students post to it from their phones, and you reveal the answers one card at a time.
+The noticeboard has its own tab on the home page (📌, or press **2**). Students post to it from their phones, and you reveal the answers one card at a time. Opening the Emoji Guess or Two Truths tile also opens the noticeboard behind the QR code, so entries are right there when you close it.
 
 ![Opening and revealing cards on the noticeboard](docs/media/noticeboard-reveal.gif)
 
@@ -132,7 +134,7 @@ If you refresh or close the home page mid-game, the battle comes back where it w
 
 ### 🎰 Name Picker (slot machine or claw)
 
-Picks who answers the next question. It's on the home page under the noticeboard.
+Picks who answers the next question. It has its own tab on the home page (🎰, or press **3**), and `/#picker` opens straight to it.
 
 | 🎰 Slot machine | 🕹️ Claw machine |
 |---|---|
@@ -260,7 +262,7 @@ Each of these used to be a separate repo; its full commit history came across wi
 
 ## How it's built
 
-A plain static site: **HTML, CSS and vanilla JavaScript modules, with no build step and no framework**. It's deliberately close to what students are learning.
+A plain static site: **HTML, CSS and vanilla JavaScript modules, with no build step**. The home page loads **Bootstrap 5.3 from the jsDelivr CDN** for its top bar and tabs, just like the clone sites students build. It's deliberately close to what students are learning.
 
 Live data goes through **Supabase**, and one small **Vercel Function** talks to the AI.
 
@@ -281,7 +283,7 @@ flowchart LR
 
 | Path | What it does |
 |---|---|
-| `index.html`, `assets/home.js`, `assets/home.css` | The home page (big screen): game tiles, toolbar, and mounting the noticeboard, picker and battle |
+| `index.html`, `assets/home.js`, `assets/home.css` | The home page (big screen): Bootstrap tabs, light/dark switch, trainer buttons, game tiles, and mounting the noticeboard, picker and battle. The top of `home.css` explains how Bootstrap and `hub.css` share six class names (`.btn`, `.card`, `.row`, `.modal`, `.modal-backdrop`, `.toast`) |
 | `assets/hub.css` | The shared game-show look every page uses: colours, fonts (Bungee + Baloo 2), chunky buttons, cards, pop-ups |
 | `assets/hub.js` | Shared helpers: safe text (`esc`), trainer PIN, pop-ups, toasts, QR codes, confetti |
 | `assets/sound.js` | Music and sound effects, all generated in the browser with the Web Audio API (no audio files) |
@@ -327,7 +329,7 @@ The old addresses still work and redirect to their new homes (see `vercel.json`)
 | Old address | Now goes to |
 |---|---|
 | `/dashboard.html`, `/game-dashboard.html`, `/play.html` | The home page |
-| `/slot-pick/` | The Name Picker on the home page |
+| `/slot-pick/` | The Name Picker tab on the home page |
 | `/class-games/prompts.html` | Prompt Battle |
 | `/bootstrap-clone-…/` | That clone's folder on GitHub (the clones aren't hosted live; see above) |
 
@@ -356,6 +358,8 @@ sh tests/run-all.sh
 - **Browser tests** (`tests/e2e`) drive every page in headless Chrome.
   - They swap the real database for a fake one (`tests/e2e/fake-store.js`), so they never touch class data.
   - Coverage includes every game flow, odd or hostile text, the AI being down, double-taps, refreshing mid-game, re-scanning a QR code, and the real animations.
+  - The home page tests check the tabs (clicks, `/#picker` links, number keys), that the page never scrolls at 1280×720, 1366×768 and 1920×1080, the light/dark switch, and that hub pop-ups, toasts and buttons still work next to Bootstrap.
+  - Bootstrap comes from the jsDelivr CDN, so the tests fetch it once per run and reuse it.
 
 ### Deploy
 
