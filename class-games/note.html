@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post a note · Noticeboard</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/hub.css">
+  <style>
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .mode-switch .btn[aria-pressed="true"] { --c: var(--bulb); }
+    .mode-switch .btn[aria-pressed="false"] { --c: #fff; box-shadow: 0 3px 0 var(--ink); }
+    .note-count { float: right; font-weight: 800; opacity: .7; }
+
+    .pad {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #fff;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .pad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .swatch {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: var(--sw);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .swatch[aria-pressed="true"] { outline: 4px solid var(--ink); outline-offset: 2px; }
+    .pad-tools .gap { flex: 1; }
+    .pad-tools .pill { min-height: 40px; padding: 4px 14px 2px; }
+    .pad-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .pad-actions .btn { flex: 1; }
+
+    .done { text-align: center; }
+    .done .big { font-size: 5rem; line-height: 1; margin: 10px 0; }
+    .done-preview { margin: 12px auto 20px; font-weight: 800; font-size: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .done-preview img { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 14px; background: #fff; }
+  </style>
+</head>
+<body>
+  <main class="page narrow">
+    <header class="marquee mini">
+      <h1>📝 Post a note</h1>
+      <p>Write or draw something for the noticeboard</p>
+    </header>
+
+    <form class="card" id="note-form" novalidate>
+      <div class="mode-switch" role="group" aria-label="Write or draw">
+        <button type="button" class="btn" id="mode-write" data-mode="write" aria-pressed="true">✏️ Write</button>
+        <button type="button" class="btn" id="mode-draw" data-mode="draw" aria-pressed="false">🎨 Draw</button>
+      </div>
+
+      <div id="write-panel">
+        <label class="field"><span>Your note <span class="note-count" id="note-count">0/140</span></span>
+          <textarea name="text" maxlength="140" placeholder="Say hi, ask a question, share a tip…"></textarea>
+        </label>
+      </div>
+
+      <div id="draw-panel" class="field" hidden>
+        <span>Your drawing</span>
+        <canvas class="pad" id="pad" width="480" height="360" aria-label="Drawing pad: draw with your finger"></canvas>
+        <div class="pad-tools">
+          <div class="row" role="group" aria-label="Pen colour" id="swatches"></div>
+          <span class="gap"></span>
+          <div class="row" role="group" aria-label="Pen size">
+            <button type="button" class="pill size-btn" data-size="5" aria-pressed="true">Thin</button>
+            <button type="button" class="pill size-btn" data-size="14" aria-pressed="false">Thick</button>
+          </div>
+        </div>
+        <div class="pad-actions">
+          <button type="button" class="btn" id="undo">↩️ Undo</button>
+          <button type="button" class="btn" id="clear-pad">🧽 Clear</button>
+        </div>
+      </div>
+
+      <label class="field"><span>Your name (optional)</span>
+        <input name="name" maxlength="30" autocomplete="given-name" placeholder="Leave blank to stay anonymous">
+      </label>
+      <div id="error" aria-live="assertive"></div>
+      <button class="btn btn-big btn-lime btn-block" id="submit">📌 Post to the noticeboard</button>
+    </form>
+
+    <section class="card done" id="done" hidden>
+      <div class="big">🎉</div>
+      <h2>On the noticeboard!</h2>
+      <div class="done-preview" id="done-preview"></div>
+      <p class="muted">Look up at the big screen.</p>
+      <button class="btn btn-big btn-teal btn-block" id="again">Post another</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { write, id } from '../activity-store.js';
+    import { celebrate, esc } from '../assets/hub.js';
+    import { play } from '../assets/sound.js';
+    import { cleanNote, NOTE_MAX_TEXT } from '../assets/note-logic.js';
+
+    const $ = sel => document.querySelector(sel);
+    const form = $('#note-form');
+    const COLOURS = [
+      ['#1B1035', 'Black'], ['#FF5A4E', 'Red'], ['#FF9F1C', 'Orange'],
+      ['#12C2A8', 'Green'], ['#3FA9F5', 'Blue'], ['#FF4FA3', 'Pink']
+    ];
+    let mode = 'write';
+    let sending = false;
+
+    // ── Write or draw ──────────────────────────────────────────
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll('.mode-switch .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      $('#write-panel').hidden = mode !== 'write';
+      $('#draw-panel').hidden = mode !== 'draw';
+      showError('');
+    }
+    document.querySelectorAll('.mode-switch .btn').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+
+    const text = form.elements.text;
+    const paintCount = () => { $('#note-count').textContent = `${text.value.length}/${NOTE_MAX_TEXT}`; };
+    text.addEventListener('input', paintCount);
+
+    // ── Drawing pad ────────────────────────────────────────────
+    // Every stroke is kept, so Undo can drop the last one and redraw the rest.
+    const pad = $('#pad');
+    const ctx = pad.getContext('2d');
+    let strokes = [];
+    let current = null;
+    let colour = COLOURS[0][0];
+    let size = 5;
+
+    $('#swatches').innerHTML = COLOURS.map(([hex, name], i) =>
+      `<button type="button" class="swatch" style="--sw:${hex}" data-colour="${hex}" aria-label="${name} pen" aria-pressed="${i === 0}"></button>`).join('');
+    $('#swatches').addEventListener('click', e => {
+      const sw = e.target.closest('.swatch');
+      if (!sw) return;
+      colour = sw.dataset.colour;
+      document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', String(s === sw)));
+    });
+    document.querySelectorAll('.size-btn').forEach(b => {
+      b.onclick = () => {
+        size = Number(b.dataset.size);
+        document.querySelectorAll('.size-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      };
+    });
+
+    function drawStroke(s) {
+      ctx.strokeStyle = s.colour;
+      ctx.lineWidth = s.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      s.points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      if (s.points.length === 1) ctx.lineTo(s.points[0][0] + 0.1, s.points[0][1]); // a tap makes a dot
+      ctx.stroke();
+    }
+    function redraw() {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, pad.width, pad.height);
+      strokes.forEach(drawStroke);
+    }
+    const pointAt = e => {
+      const r = pad.getBoundingClientRect();
+      return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height];
+    };
+    pad.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      pad.setPointerCapture?.(e.pointerId);
+      current = { colour, size, points: [pointAt(e)] };
+      strokes.push(current);
+      drawStroke(current);
+      showError('');
+    });
+    pad.addEventListener('pointermove', e => {
+      if (!current) return;
+      const last = current.points[current.points.length - 1];
+      const next = pointAt(e);
+      current.points.push(next);
+      drawStroke({ ...current, points: [last, next] });
+    });
+    const endStroke = () => { current = null; };
+    pad.addEventListener('pointerup', endStroke);
+    pad.addEventListener('pointercancel', endStroke);
+    $('#undo').onclick = () => { strokes.pop(); redraw(); };
+    $('#clear-pad').onclick = () => { strokes = []; redraw(); };
+
+    // ── Posting ────────────────────────────────────────────────
+    const showError = msg => { $('#error').innerHTML = msg ? `<div class="error-box">${esc(msg)}</div>` : ''; };
+
+    function picture() {
+      const webp = pad.toDataURL('image/webp', 0.85);
+      return webp.startsWith('data:image/webp') ? webp : pad.toDataURL('image/png');
+    }
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (sending) return;
+      const contributor = form.elements.name.value;
+      let note;
+      if (mode === 'write') {
+        note = cleanNote({ kind: 'text', text: text.value, contributor, submittedAt: Date.now() });
+        if (!note) return showError('Write something first.');
+      } else {
+        if (!strokes.length) return showError('Draw something first.');
+        note = cleanNote({ kind: 'drawing', drawing: picture(), contributor, submittedAt: Date.now() });
+        if (!note) return showError('That drawing is too detailed to send. Try Undo, or keep it simpler.');
+      }
+      showError('');
+      sending = true;
+      $('#submit').disabled = true;
+      $('#submit').textContent = 'Posting…';
+      try {
+        await write(`note/${id('note')}`, note);
+        $('#done-preview').innerHTML = note.kind === 'text'
+          ? esc(note.text)
+          : `<img src="${esc(note.drawing)}" alt="Your drawing">`;
+        form.hidden = true;
+        $('#done').hidden = false;
+        play('ding');
+        celebrate();
+      } catch {
+        showError('Could not post it. Check your internet and try again.');
+      } finally {
+        sending = false;
+        $('#submit').disabled = false;
+        $('#submit').textContent = '📌 Post to the noticeboard';
+      }
+    };
+
+    $('#again').onclick = () => {
+      text.value = '';
+      paintCount();
+      strokes = [];
+      redraw();
+      $('#done').hidden = true;
+      form.hidden = false;
+    };
+
+    redraw();
+    paintCount();
+  </script>
+</body>
+</html>

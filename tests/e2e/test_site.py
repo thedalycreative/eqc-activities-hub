@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-GAME_PAGES = ["/", "/quiz.html", "/class-games/emoji.html", "/class-games/truths.html",
+GAME_PAGES = ["/", "/quiz.html", "/class-games/emoji.html", "/class-games/truths.html", "/class-games/note.html",
               "/class-games/battle.html?code=ABCD", "/class-games/picker.html"]
 
 
@@ -74,3 +74,23 @@ def test_clone_tiles_point_to_github(page, base_url):
     assert hrefs == [GITHUB_TREE.format(n) for n in CLONES]
     assert page.locator("#clones a[href$='#bootstrap-clone-sites-get-one-on-your-computer']").count() == 1
     assert page.locator("#clones .tile .external").count() == 4
+
+
+def test_only_trivia_uses_the_trivia_project():
+    """Trivia Live lives in the Supabase project 'trivia'; everything else in 'master-general'."""
+    out = subprocess.run(["grep", "-rlE", r"from ['\"][./]*trivia-store\.js", "--include=*.html", "--include=*.js", "."],
+                         cwd=ROOT, capture_output=True, text=True).stdout.split()
+    users = sorted(f for f in out if not f.startswith(("./tests/", "./docs/")))
+    assert users == ["./assets/trivia-page.js"]
+    trivia_page = (ROOT / "assets/trivia-page.js").read_text()
+    assert "activity-store.js" not in trivia_page
+    assert "createSession('quiz'" in trivia_page  # the trivia project only takes game type 'quiz'
+    assert 'from "./activity-store.js"' in (ROOT / "yearbook-backend.js").read_text()
+
+
+def test_no_page_still_points_at_the_old_supabase_project():
+    out = subprocess.run(["grep", "-rlE", "rkmagkdredobeexuctvr|esm.sh/@supabase", "--include=*.html", "--include=*.js", "."],
+                         cwd=ROOT, capture_output=True, text=True).stdout.split()
+    offenders = sorted(f for f in out if not f.startswith(("./tests/", "./docs/")))
+    assert offenders == ["./store-core.js"]  # the one place that loads supabase-js
+    assert "rkmagkdredobeexuctvr" not in (ROOT / "store-core.js").read_text()

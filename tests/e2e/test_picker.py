@@ -6,14 +6,27 @@ def names(page):
     return {k: v for k, v in rows(page, "picker").items() if k.startswith("name-")}
 
 
+def open_names(page):
+    if page.get_attribute("#picker-names-btn", "aria-expanded") != "true":
+        page.click("#picker-names-btn")
+
+
+def close_names(page):
+    if page.get_attribute("#picker-names-btn", "aria-expanded") == "true":
+        page.click("#picker-names-done")
+
+
 def add(page, text):
+    """Add names with the ✏️ Names list, then close it again so the machine is on show."""
+    open_names(page)
     page.fill("#picker-names-input", text)
     page.click("#picker-add")
+    close_names(page)
 
 
 def home(page, base_url):
     page.goto(f"{base_url}/")
-    page.wait_for_selector("#picker-root .picker-wrap")
+    page.wait_for_selector("#picker-root .picker-wrap", state="attached")
 
 
 def spin(page):
@@ -83,6 +96,7 @@ def test_new_round_resets_tally(page, context, base_url):
     add(page, "Sam\nJo")
     page.wait_for_function("document.querySelectorAll('.picker-name').length === 2")
     spin(page)
+    open_names(page)
     page.click("#picker-new-round")
     page.wait_for_function("Object.values(JSON.parse(localStorage.getItem('fake-db')).rows.picker).filter(r => r.id).every(r => r.picks === 0 && !r.pickedThisCycle)")
 
@@ -92,6 +106,7 @@ def test_remove_and_clear_names(page, context, base_url):
     home(page, base_url)
     add(page, "Sam\nJo")
     page.wait_for_function("document.querySelectorAll('.picker-name').length === 2")
+    open_names(page)
     page.locator(".picker-name").first.locator(".picker-remove").click()
     page.wait_for_function("document.querySelectorAll('.picker-name').length === 1")
     page.click("#picker-clear")
@@ -112,7 +127,7 @@ def test_student_adds_self(context, base_url):
     phone.wait_for_selector("text=You're on the list")
     saved = list(names(phone).values())
     assert [(v["name"], v["addedBy"]) for v in saved] == [("Zed", "student")]
-    home_page.wait_for_selector(".picker-name:has-text('Zed')")
+    home_page.wait_for_selector(".picker-name:has-text('Zed')", state="attached")
     phone.click("#another")
     phone.fill("input[name=name]", "zed")
     phone.click("#submit")
@@ -138,7 +153,7 @@ def test_picker_escapes_html(page, base_url):
     home(page, base_url)
     seed(page, "picker", {"name-x": {"id": "name-x", "name": "<img src=x onerror=alert(1)>", "picks": 0,
                                      "pickedThisCycle": False, "addedBy": "student"}})
-    page.wait_for_selector(".picker-name")
+    page.wait_for_selector(".picker-name", state="attached")
     assert page.locator("#picker-root img").count() == 0
     assert "<img src=x onerror=alert(1)>" in page.inner_text(".picker-list")
 

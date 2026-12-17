@@ -1,14 +1,37 @@
-// The always-on noticeboard on the home page: emoji clues and two-truths cards,
-// with a spotlight view and a trainer-only Reveal.
+// The always-on noticeboard on the home page: emoji clues, two-truths cards and notes,
+// with a spotlight view and a trainer-only Reveal. Plus the strip of QR codes that feed it.
 import { listen, updateAt, removeAt, removeActivity } from '../activity-store.js';
-import { esc, requireTrainer, openModal, qrBlock, celebrate, toast } from './hub.js';
+import { esc, requireTrainer, openModal, qrBlock, renderQr, joinUrl, celebrate, toast } from './hub.js';
 import { play } from './sound.js';
+import { cleanNote, noteSize } from './note-logic.js';
 
 const JOIN = {
-  emoji: { path: '/class-games/emoji.html', title: '😀 Emoji Guess', copy: 'Entries appear on the noticeboard below' },
-  truths: { path: '/class-games/truths.html', title: '🎭 Two Truths & A Lie', copy: 'Entries appear on the noticeboard below' },
+  emoji: { path: '/class-games/emoji.html', title: '😀 Emoji Guess', what: 'Make an emoji clue', colour: 't-bulb', copy: 'Clues pop up on the noticeboard' },
+  truths: { path: '/class-games/truths.html', title: '🎭 Two Truths & A Lie', what: 'Two truths, the AI adds a lie', colour: 't-pink', copy: 'Entries pop up on the noticeboard' },
+  note: { path: '/class-games/note.html', title: '📝 Post a note', what: 'Write or draw anything', colour: 't-lime', copy: 'Notes and drawings pop up on the noticeboard' },
   picker: { path: '/class-games/picker.html', title: '🎰 Name Picker', copy: 'Add your name to the picker' }
 };
+const KINDS = ['emoji', 'truths', 'note'];
+
+// Three always-on QR codes above the board. Click one to show it full size, with its link.
+export function mountJoinStrip(root) {
+  root.innerHTML = ['emoji', 'truths', 'note'].map(game => {
+    const info = JOIN[game];
+    return `
+      <button type="button" class="join-card ${info.colour}" data-qr="${game}" aria-label="${esc(info.title)}: show the QR code bigger">
+        <span class="qr" aria-hidden="true"></span>
+        <span class="join-text">
+          <strong>${esc(info.title)}</strong>
+          <span class="what">${esc(info.what)}</span>
+        </span>
+      </button>`;
+  }).join('');
+  root.querySelectorAll('.join-card').forEach(card => renderQr(card.querySelector('.qr'), joinUrl(JOIN[card.dataset.qr].path), 160));
+  root.addEventListener('click', e => {
+    const card = e.target.closest('[data-qr]');
+    if (card) showJoinQr(card.dataset.qr);
+  });
+}
 
 export function showJoinQr(game) {
   const info = JOIN[game];
@@ -52,10 +75,22 @@ function truthsBody(item) {
     ${item.revealed ? '' : '<div class="nb-hint">Which one is the lie?</div>'}`;
 }
 
-const bodyFor = (kind, item) => (kind === 'emoji' ? emojiBody(item) : truthsBody(item));
+function noteBody(item) {
+  const from = `<div class="nb-from">from ${esc(item.contributor || 'someone')}</div>`;
+  if (item.kind === 'drawing') {
+    return `<span class="pill nb-cat" style="--c:var(--lime)">🎨 Drawing</span>
+      <img class="nb-drawing" src="${esc(item.drawing)}" alt="Drawing from ${esc(item.contributor || 'someone')}">${from}`;
+  }
+  return `<span class="pill nb-cat" style="--c:var(--lime)">📝 Note</span>
+    <div class="nb-note-text ${noteSize(item.text)}">${esc(item.text)}</div>${from}`;
+}
+
+const BODIES = { emoji: emojiBody, truths: truthsBody, note: noteBody };
+const bodyFor = (kind, item) => BODIES[kind](item);
+const LABELS = { emoji: () => 'Emoji clue', truths: () => 'Two truths and a lie', note: item => (item.kind === 'drawing' ? 'Drawing' : 'Note') };
 
 export function mountNoticeboard(root) {
-  const data = { emoji: {}, truths: {} };
+  const data = { emoji: {}, truths: {}, note: {} };
   let filter = 'all';
   let seen = null;
   let loadedKinds = 0;
@@ -66,19 +101,17 @@ export function mountNoticeboard(root) {
         <button class="pill nb-filter" data-filter="all" aria-pressed="true">All</button>
         <button class="pill nb-filter" data-filter="emoji" aria-pressed="false">😀 Emoji</button>
         <button class="pill nb-filter" data-filter="truths" aria-pressed="false">🎭 Truths</button>
+        <button class="pill nb-filter" data-filter="note" aria-pressed="false">📝 Notes</button>
       </div>
-      <div class="row">
-        <button class="btn btn-bulb" data-qr="emoji">😀 Emoji QR</button>
-        <button class="btn btn-pink" data-qr="truths">🎭 Truths QR</button>
-        <button class="btn btn-tomato" id="nb-clear">🧹 Clear board</button>
-      </div>
+      <button class="btn btn-tomato" id="nb-clear">🧹 Clear board</button>
     </div>
     <div class="nb-board"><div class="nb-grid" aria-live="polite"></div></div>`;
   const grid = root.querySelector('.nb-grid');
 
   const entries = () => [
     ...Object.entries(data.emoji).map(([id, item]) => ({ kind: 'emoji', id, item })),
-    ...Object.entries(data.truths).map(([id, item]) => ({ kind: 'truths', id, item }))
+    ...Object.entries(data.truths).map(([id, item]) => ({ kind: 'truths', id, item })),
+    ...Object.entries(data.note).map(([id, item]) => ({ kind: 'note', id, item: cleanNote(item) }))
   ].filter(e => e.item && typeof e.item === 'object')
     .sort((a, b) => (b.item.submittedAt || 0) - (a.item.submittedAt || 0));
 
@@ -88,11 +121,7 @@ export function mountNoticeboard(root) {
       grid.innerHTML = `
         <div class="nb-empty">
           <p>📌 The noticeboard is empty.</p>
-          <p class="muted">Show a QR code and get the class posting!</p>
-          <div class="row" style="justify-content:center">
-            <button class="btn btn-bulb" data-qr="emoji">😀 Emoji QR</button>
-            <button class="btn btn-pink" data-qr="truths">🎭 Truths QR</button>
-          </div>
+          <p class="muted">Scan a QR code to post the first card!</p>
         </div>`;
       seen = new Set();
       return;
@@ -102,7 +131,7 @@ export function mountNoticeboard(root) {
       <article class="nb-card nb-${kind}${item.revealed ? ' revealed' : ''}" data-kind="${kind}" data-id="${esc(id)}"
         tabindex="0" role="button" style="--tilt:${tilt(id)}deg"
         ${filter !== 'all' && filter !== kind ? 'hidden' : ''}
-        aria-label="${kind === 'emoji' ? 'Emoji clue' : 'Two truths and a lie'} from ${esc(item.contributor || item.name || 'someone')}">
+        aria-label="${LABELS[kind](item)} from ${esc(item.contributor || item.name || 'someone')}">
         <button class="nb-delete" aria-label="Delete this card" title="Delete">✕</button>
         ${bodyFor(kind, item)}
       </article>`).join('');
@@ -112,7 +141,7 @@ export function mountNoticeboard(root) {
   }
 
   function spotlight(kind, id) {
-    const item = data[kind][id];
+    const item = kind === 'note' ? cleanNote(data.note[id]) : data[kind][id];
     if (!item) return;
     const box = document.createElement('div');
     box.className = `spotlight nb-${kind}`;
@@ -120,7 +149,7 @@ export function mountNoticeboard(root) {
       box.innerHTML = `
         <div class="spot-body">${bodyFor(kind, current)}</div>
         <div class="row" style="justify-content:center;margin-top:24px">
-          ${current.revealed ? '<span class="pill" style="--c:var(--lime)">✅ Revealed</span>' : '<button class="btn btn-big btn-bulb reveal-btn">✨ Reveal</button>'}
+          ${kind === 'note' ? '' : current.revealed ? '<span class="pill" style="--c:var(--lime)">✅ Revealed</span>' : '<button class="btn btn-big btn-bulb reveal-btn">✨ Reveal</button>'}
         </div>`;
     };
     paint(item);
@@ -152,7 +181,7 @@ export function mountNoticeboard(root) {
     box.className = 'center';
     box.innerHTML = `
       <h2>🧹 Clear the noticeboard?</h2>
-      <p class="muted">This removes every emoji and truths card, for everyone.</p>
+      <p class="muted">This removes every emoji, truths and note card, for everyone.</p>
       <div class="row" style="justify-content:center">
         <button class="btn btn-tomato confirm-yes">Yes, clear it</button>
         <button class="btn confirm-no">Keep them</button>
@@ -162,7 +191,7 @@ export function mountNoticeboard(root) {
     box.querySelector('.confirm-yes').onclick = async () => {
       modal.close();
       try {
-        await Promise.all([removeActivity('emoji'), removeActivity('truths')]);
+        await Promise.all(KINDS.map(kind => removeActivity(kind)));
         toast('Board cleared. Fresh start!', { tone: 'good' });
       } catch {
         toast('Could not clear the board. Check the connection.', { tone: 'bad' });
@@ -202,9 +231,9 @@ export function mountNoticeboard(root) {
   const onRows = kind => rows => {
     data[kind] = rows || {};
     loadedKinds++;
-    if (loadedKinds >= 2 || seen) render();
+    if (loadedKinds >= KINDS.length || seen) render();
   };
-  Promise.all([listen('emoji', onRows('emoji')), listen('truths', onRows('truths'))]).catch(() => {
+  Promise.all(KINDS.map(kind => listen(kind, onRows(kind)))).catch(() => {
     grid.innerHTML = '<div class="error-box">Could not reach the noticeboard database. Check the internet connection and refresh.</div>';
   });
 }

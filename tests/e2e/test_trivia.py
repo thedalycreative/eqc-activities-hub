@@ -127,7 +127,7 @@ def test_old_state_without_seconds(page, context, base_url):
         const q = { category: 'HTML', question: 'Old question?', answers: ['a', 'b', 'c', 'd'], correct: 0, explanation: 'x' };
         const db = { rows: { 'quiz-ABCD': { state: { status: 'question', game: 'trivia', categories: ['HTML'], questions: [q],
                      questionIndex: 0, questionStartedAt: Date.now(), scores: {} } } },
-                     sessions: { ABCD: { code: 'ABCD', game: 'trivia', status: 'lobby' } }, players: {} };
+                     sessions: { ABCD: { code: 'ABCD', game: 'quiz', status: 'lobby' } }, players: {} };
         localStorage.setItem('fake-db', JSON.stringify(db));
     }""")
     page.reload()
@@ -154,7 +154,7 @@ def seed_lobby(page, code="WXYZ"):
         const q = { category: 'HTML', question: 'Q?', answers: ['a', 'b', 'c', 'd'], correct: 0, explanation: 'x' };
         const db = { rows: { ['quiz-' + code]: { state: { status: 'lobby', game: 'trivia', categories: ['HTML'], questions: [q],
                      questionIndex: -1, questionStartedAt: null, seconds: 60, scores: {} } } },
-                     sessions: { [code]: { code, game: 'trivia', status: 'lobby' } }, players: {} };
+                     sessions: { [code]: { code, game: 'quiz', status: 'lobby' } }, players: {} };
         localStorage.setItem('fake-db', JSON.stringify(db));
     }""", code)
 
