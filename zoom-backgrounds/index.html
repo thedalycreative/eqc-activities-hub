@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom Backgrounds · EQC Activities Hub</title>
+  <meta name="description" content="Download a Zoom background for class, or make your own in seconds, plus how to set it in Zoom.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="../assets/resource-page.css">
+  <style>
+    .zb-maker { display: grid; gap: clamp(20px, 3vw, 32px); align-items: start; }
+    @media (min-width: 980px) { .zb-maker { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+    .zb-maker .card + .card { margin-top: 0; }
+    .zb-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 7px 0 var(--ink); background: var(--stage-deep); }
+    .zb-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .zb-styles .btn { min-height: 52px; padding: 6px 8px 4px; font-size: 1rem; box-shadow: 0 4px 0 var(--ink); }
+    .zb-styles .btn[aria-pressed="true"] { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); outline: 3px solid var(--ink); outline-offset: 2px; }
+    .zb-steps { margin: 0; padding-left: 1.3em; font-weight: 600; }
+    .zb-steps li + li { margin-top: 8px; }
+    .zb-steps strong { font-weight: 800; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="toolbar rp-toolbar">
+      <a class="btn btn-ghost" href="../#activities">← Activities Hub</a>
+    </div>
+
+    <header class="marquee">
+      <h1>🎥 Zoom Backgrounds</h1>
+      <p>Look sharp on camera, even from your bedroom.</p>
+    </header>
+
+    <nav class="rp-jump" aria-label="On this page">
+      <a class="pill" href="#ready" style="--c: var(--bulb)">① Ready to use</a>
+      <a class="pill" href="#make" style="--c: var(--pink)">② Make your own</a>
+      <a class="pill" href="#how" style="--c: var(--sky)">③ Set it in Zoom</a>
+    </nav>
+
+    <section class="group" id="ready" aria-labelledby="g-ready">
+      <h2 id="g-ready">① Ready to use</h2>
+      <div class="rp-grid wide">
+        <article class="card rp-card">
+          <img class="rp-shot" src="brb-please-stand-by.jpg" alt="TV test-card colour bars with the words: Please stand by. The learning squad is on break. Scheduled class will resume shortly." width="1024" height="535" style="aspect-ratio: 1024 / 535">
+          <h3>📺 Please stand by</h3>
+          <p>For breaks: the learning squad will be right back.</p>
+          <div class="row"><a class="btn btn-bulb" href="brb-please-stand-by.jpg" download>⬇️ Download</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" id="make" aria-labelledby="g-make">
+      <h2 id="g-make">② Make your own</h2>
+      <p class="rp-lede">Pick a style, type your words, download. It’s made at 1920 × 1080, the size Zoom likes best.</p>
+      <div class="zb-maker">
+        <canvas class="zb-canvas" id="zb-canvas" width="1920" height="1080" role="img" aria-label="Preview of your Zoom background"></canvas>
+        <form class="card" id="zb-form" novalidate>
+          <div class="zb-styles" role="group" aria-label="Style">
+            <button type="button" class="btn btn-pink" data-style="stage" aria-pressed="true">🎪 Game show</button>
+            <button type="button" class="btn btn-lime" data-style="chalk" aria-pressed="false">🧑‍🏫 Chalkboard</button>
+            <button type="button" class="btn btn-sky" data-style="code" aria-pressed="false">💻 Code</button>
+          </div>
+          <label class="field"><span>Big words</span>
+            <input name="title" maxlength="28" value="Back in 5!" autocomplete="off">
+          </label>
+          <label class="field"><span>Small words <em>(optional)</em></span>
+            <input name="sub" maxlength="48" value="EQC Web Development" autocomplete="off">
+          </label>
+          <button type="button" class="btn btn-big btn-bulb btn-block" id="zb-download">⬇️ Download my background</button>
+          <p class="rp-note">Tip: keep words off the middle, where your head will be. They go top-left here.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="group" id="how" aria-labelledby="g-how">
+      <h2 id="g-how">③ Set it in Zoom</h2>
+      <div class="rp-grid wide">
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">💻</span>
+          <h3>Before a meeting</h3>
+          <ol class="zb-steps">
+            <li>Open the Zoom app and click your picture, then <strong>Settings</strong>.</li>
+            <li>Go to <strong>Background &amp; effects</strong>.</li>
+            <li>Click <strong>＋</strong> and choose <strong>Add image</strong>.</li>
+            <li>Pick the file you downloaded. Done!</li>
+          </ol>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">🎬</span>
+          <h3>During a meeting</h3>
+          <ol class="zb-steps">
+            <li>Click the <strong>^</strong> arrow next to <strong>Stop Video</strong>.</li>
+            <li>Choose <strong>Choose virtual background</strong>.</li>
+            <li>Click <strong>＋</strong> and add your picture.</li>
+          </ol>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">📏</span>
+          <h3>Picture rules</h3>
+          <ul>
+            <li><strong>Size:</strong> 1920 × 1080 is best, at least 1280 × 720.</li>
+            <li><strong>Type:</strong> JPG or PNG.</li>
+            <li>Plain wall behind you? The edges look cleaner.</li>
+            <li>Words look backwards to you but the right way round to everyone else.</li>
+          </ul>
+        </article>
+      </div>
+      <ul class="rp-links" style="margin-top: 24px">
+        <li><a class="rp-link" href="https://www.ionos.com/digitalguide/online-marketing/online-sales/change-zoom-background/" target="_blank" rel="noopener" style="--c: var(--teal)"><span class="rp-emoji" aria-hidden="true">📖</span><strong>Step-by-step guide with screenshots</strong><small>IONOS Digital Guide: how to change a Zoom background.</small></a></li>
+      </ul>
+    </section>
+
+    <footer class="rp-foot">Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes</footer>
+  </main>
+
+  <script>
+    // ② The background maker: draws onto a 1920 × 1080 canvas, then downloads it as a PNG.
+    (() => {
+      const canvas = document.getElementById('zb-canvas');
+      const ctx = canvas.getContext('2d');
+      const form = document.getElementById('zb-form');
+      const W = canvas.width, H = canvas.height;
+      let style = 'stage';
+
+      const STYLES = {
+        stage() {
+          const g = ctx.createRadialGradient(W / 2, -200, 100, W / 2, 200, 1500);
+          g.addColorStop(0, '#3B2780'); g.addColorStop(.55, '#2A1A5E'); g.addColorStop(1, '#1E1247');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          // spotlight beams
+          ctx.fillStyle = 'rgba(255, 210, 63, .07)';
+          [[360, -60], [1560, -60]].forEach(([x, y]) => {
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 420, H); ctx.lineTo(x + 420, H); ctx.closePath(); ctx.fill();
+          });
+          // a row of bulbs along the top and bottom
+          for (let x = 30; x < W; x += 60) {
+            [26, H - 26].forEach(y => { ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fillStyle = '#FFD23F'; ctx.fill(); });
+          }
+          return { ink: '#FFF8E7', shadow: '#1B1035', font: '"Bungee", "Baloo 2", sans-serif', sub: '#FFD23F' };
+        },
+        chalk() {
+          ctx.fillStyle = '#1F3B2D'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(255, 255, 255, .05)'; ctx.lineWidth = 2;
+          for (let i = 0; i < 90; i++) { // smudges
+            const x = (i * 211) % W, y = (i * 137) % H;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 160, y + 18); ctx.stroke();
+          }
+          ctx.strokeStyle = '#8B5A2B'; ctx.lineWidth = 40; ctx.strokeRect(20, 20, W - 40, H - 40); // wooden frame
+          return { ink: '#F4F1E8', shadow: 'rgba(0, 0, 0, .25)', font: '"Baloo 2", sans-serif', sub: '#FFD23F' };
+        },
+        code() {
+          ctx.fillStyle = '#0E2A47'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(63, 169, 245, .18)'; ctx.lineWidth = 2;
+          for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+          for (let y = 0; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+          ctx.font = '600 34px ui-monospace, Menlo, monospace'; ctx.fillStyle = 'rgba(18, 194, 168, .5)';
+          ['<header>', '  <nav class="navbar">', '<main>', '  <section class="hero">', '.card { display: flex; }', '</footer>']
+            .forEach((line, i) => ctx.fillText(line, 1240, 620 + i * 60));
+          return { ink: '#FFFFFF', shadow: '#061A2E', font: '"Baloo 2", ui-monospace, monospace', sub: '#12C2A8' };
+        }
+      };
+
+      function fitText(text, maxWidth, size, weight, family) {
+        let s = size;
+        do { ctx.font = `${weight} ${s}px ${family}`; s -= 4; } while (ctx.measureText(text).width > maxWidth && s > 40);
+      }
+
+      function draw() {
+        const look = STYLES[style]();
+        const title = form.elements.title.value.trim();
+        const sub = form.elements.sub.value.trim();
+        ctx.textBaseline = 'top';
+        if (title) {
+          fitText(title, W * .62, 150, style === 'stage' ? 400 : 800, look.font);
+          ctx.fillStyle = look.shadow; ctx.fillText(title, 104, 132);
+          ctx.fillStyle = look.ink; ctx.fillText(title, 96, 120);
+        }
+        if (sub) {
+          fitText(sub, W * .55, 60, 800, '"Baloo 2", sans-serif');
+          ctx.fillStyle = look.sub; ctx.fillText(sub, 100, title ? 310 : 120);
+        }
+      }
+
+      form.addEventListener('input', draw);
+      form.querySelectorAll('[data-style]').forEach(btn => btn.addEventListener('click', () => {
+        style = btn.dataset.style;
+        form.querySelectorAll('[data-style]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        draw();
+      }));
+      document.getElementById('zb-download').addEventListener('click', () => {
+        canvas.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `zoom-background-${style}.png`;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }, 'image/png');
+      });
+
+      draw();
+      // Redraw once the web fonts arrive, so the preview uses them.
+      document.fonts?.ready.then(() => Promise.all([
+        document.fonts.load('400 100px "Bungee"'), document.fonts.load('800 60px "Baloo 2"')
+      ])).then(draw, draw);
+    })();
+  </script>
+</body>
+</html>

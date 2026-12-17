@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bootstrap Templates · EQC Activities Hub</title>
+  <meta name="description" content="Start a Bootstrap 5.3 site from a working layout: the CDN starter to copy, every official example page, and how to make one yours.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="../assets/resource-page.css">
+  <style>
+    .bt-filters { margin-bottom: 20px; }
+    .bt-filters .pill { min-height: 42px; padding: 4px 16px 2px; font-size: 1rem; }
+    .bt-card[hidden] { display: none; }
+    .bt-card .group-tag { align-self: flex-start; }
+    .bt-steps { margin: 0; padding-left: 1.3em; font-weight: 600; }
+    .bt-steps li + li { margin-top: 10px; }
+    .bt-steps code { padding: 0 6px; background: rgba(27, 16, 53, .08); border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="toolbar rp-toolbar">
+      <a class="btn btn-ghost" href="../#activities">← Activities Hub</a>
+    </div>
+
+    <header class="marquee">
+      <h1>🅱️ Bootstrap Templates</h1>
+      <p>Start from a layout that works, then make it yours.</p>
+    </header>
+
+    <nav class="rp-jump" aria-label="On this page">
+      <a class="pill" href="#starter" style="--c: var(--bulb)">① The starter page</a>
+      <a class="pill" href="#layouts" style="--c: var(--sky)">② Pick a layout</a>
+      <a class="pill" href="#use" style="--c: var(--pink)">③ Make it yours</a>
+    </nav>
+
+    <section class="group" id="starter" aria-labelledby="g-starter">
+      <h2 id="g-starter">① The starter page</h2>
+      <p class="rp-lede">Every Bootstrap site starts like this: one CSS link in the <code>&lt;head&gt;</code> and one script at the end of the <code>&lt;body&gt;</code>, both from the CDN. Copy it into a new <code>index.html</code> and you’re ready to go.</p>
+      <div class="rp-code">
+        <button type="button" class="btn btn-bulb" id="bt-copy">📋 Copy</button>
+        <pre id="bt-starter"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;My Bootstrap site&lt;/title&gt;
+    &lt;link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+      integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+      crossorigin="anonymous"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello, world!&lt;/h1&gt;
+
+    &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+      crossorigin="anonymous"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+      <p class="rp-note">The <code>integrity</code> code is a fingerprint: the browser checks the file from the CDN is exactly the real Bootstrap before using it.</p>
+    </section>
+
+    <section class="group" id="layouts" aria-labelledby="g-layouts">
+      <h2 id="g-layouts">② Pick a layout</h2>
+      <p class="rp-lede">These are the official Bootstrap 5.3 examples. Open one, have a look around, then use ③ to make it your own.</p>
+      <div class="row bt-filters" role="group" aria-label="Show">
+        <button class="pill" data-filter="all" aria-pressed="true">All</button>
+        <button class="pill" data-filter="page" aria-pressed="false" style="--c: var(--pink)">📄 Whole pages</button>
+        <button class="pill" data-filter="snippet" aria-pressed="false" style="--c: var(--lime)">🧩 Snippets</button>
+        <button class="pill" data-filter="navbar" aria-pressed="false" style="--c: var(--sky)">🧭 Navbars</button>
+        <button class="pill" data-filter="framework" aria-pressed="false" style="--c: var(--orange)">🧱 Grid &amp; basics</button>
+      </div>
+      <div class="rp-grid" id="bt-gallery" aria-live="polite"></div>
+    </section>
+
+    <section class="group" id="use" aria-labelledby="g-use">
+      <h2 id="g-use">③ Make it yours</h2>
+      <div class="rp-grid wide">
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">👀</span>
+          <h3>Copy one page</h3>
+          <ol class="bt-steps">
+            <li>Open an example, right-click and choose <strong>View Page Source</strong>.</li>
+            <li>Copy the <code>&lt;body&gt;</code> part into the starter page from ①.</li>
+            <li>Examples load Bootstrap from <code>../assets/dist/</code>: your starter page already has the CDN links, so skip those lines.</li>
+            <li>Some examples have their own CSS file (like <code>album.css</code>): copy that too.</li>
+          </ol>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">📦</span>
+          <h3>Download them all</h3>
+          <p>Every example in one zip, with all its files. Unzip, open a folder, then open <code>index.html</code> with Live Server.</p>
+          <div class="row"><a class="btn btn-bulb" href="https://github.com/twbs/bootstrap/releases/download/v5.3.9/bootstrap-5.3.9-examples.zip">⬇️ Bootstrap 5.3.9 examples (.zip)</a></div>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">🎨</span>
+          <h3>Then make it yours</h3>
+          <ul>
+            <li>Swap the words and pictures for your own.</li>
+            <li>Change colours with utility classes like <code>bg-dark</code> and <code>text-warning</code>.</li>
+            <li>Delete sections you don’t need: it’s just boxes!</li>
+            <li>See real builds in the hub’s <a href="../#clones">Clone sites</a>.</li>
+          </ul>
+        </article>
+      </div>
+      <ul class="rp-links" style="margin-top: 24px">
+        <li><a class="rp-link" href="https://getbootstrap.com/docs/5.3/examples/" target="_blank" rel="noopener" style="--c: var(--sky)"><span class="rp-emoji" aria-hidden="true">🅱️</span><strong>All Bootstrap examples</strong><small>The official examples page, with starters for npm, Vite and more.</small></a></li>
+        <li><a class="rp-link" href="https://getbootstrap.com/docs/5.3/" target="_blank" rel="noopener" style="--c: var(--lime)"><span class="rp-emoji" aria-hidden="true">📖</span><strong>Bootstrap 5.3 docs</strong><small>Every component and utility class, with examples.</small></a></li>
+      </ul>
+    </section>
+
+    <footer class="rp-foot">Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes</footer>
+  </main>
+
+  <script>
+    (() => {
+      // ② The official Bootstrap 5.3 examples (getbootstrap.com/docs/5.3/examples/)
+      const BASE = 'https://getbootstrap.com/docs/5.3/examples/';
+      const EXAMPLES = [
+        ['page', '🖼️', 'Album', 'album', 'A one-page template for photo galleries, portfolios and more.'],
+        ['page', '💲', 'Pricing', 'pricing', 'A pricing page built with cards, plus a custom header and footer.'],
+        ['page', '🛒', 'Checkout', 'checkout', 'A checkout form showing form components and validation.'],
+        ['page', '📱', 'Product', 'product', 'A product marketing page with lots of grid and image work.'],
+        ['page', '🌌', 'Cover', 'cover', 'A one-page template for a simple, beautiful home page.'],
+        ['page', '🎠', 'Carousel', 'carousel', 'A navbar and carousel, then some new components.'],
+        ['page', '📰', 'Blog', 'blog', 'A magazine-style blog with header, navigation and featured posts.'],
+        ['page', '📊', 'Dashboard', 'dashboard', 'An admin dashboard shell with a fixed sidebar and navbar.'],
+        ['page', '🔐', 'Sign-in', 'sign-in', 'A simple, custom sign-in form.'],
+        ['page', '🦶', 'Sticky footer', 'sticky-footer', 'A footer that sits at the bottom even when the page is short.'],
+        ['page', '🦶', 'Sticky footer navbar', 'sticky-footer-navbar', 'The sticky footer, with a fixed navbar at the top.'],
+        ['page', '📣', 'Jumbotron', 'jumbotron', 'Bootstrap 4’s big jumbotron, rebuilt with utilities.'],
+        ['snippet', '🔝', 'Headers', 'headers', 'Branding, navigation, search and more.'],
+        ['snippet', '🦸', 'Heroes', 'heroes', 'Big home-page openers with clear calls to action.'],
+        ['snippet', '✨', 'Features', 'features', 'Explain features and benefits in your marketing content.'],
+        ['snippet', '📑', 'Sidebars', 'sidebars', 'Navigation for offcanvas or multi-column layouts.'],
+        ['snippet', '⬇️', 'Footers', 'footers', 'Finish every page strong, big or small.'],
+        ['snippet', '🔽', 'Dropdowns', 'dropdowns', 'Dropdowns with filters, icons and custom styles.'],
+        ['snippet', '📋', 'List groups', 'list-groups', 'List groups for any content.'],
+        ['snippet', '🪟', 'Modals', 'modals', 'Pop-ups for feature tours, dialogs and more.'],
+        ['snippet', '🏷️', 'Badges', 'badges', 'Badges with custom content and new looks.'],
+        ['snippet', '🍞', 'Breadcrumbs', 'breadcrumbs', 'Breadcrumbs with icons, and step-by-step trackers.'],
+        ['snippet', '🔘', 'Buttons', 'buttons', 'Custom buttons for just about anything.'],
+        ['snippet', '📣', 'Jumbotrons', 'jumbotrons', 'Modern takes on the classic jumbotron.'],
+        ['navbar', '🧭', 'Navbars', 'navbars', 'Every responsive and container option for the navbar.'],
+        ['navbar', '📲', 'Navbars offcanvas', 'navbars-offcanvas', 'The same navbars, opening as a slide-in panel.'],
+        ['navbar', '📌', 'Navbar static', 'navbar-static', 'A navbar at the top that scrolls away with the page.'],
+        ['navbar', '📍', 'Navbar fixed', 'navbar-fixed', 'A navbar that stays stuck to the top.'],
+        ['navbar', '⬇️', 'Navbar bottom', 'navbar-bottom', 'A navbar along the bottom of the page.'],
+        ['navbar', '🍔', 'Offcanvas navbar', 'offcanvas-navbar', 'A navbar that slides in from the side on phones.'],
+        ['framework', '🚀', 'Starter template', 'starter-template', 'Nothing but the basics: Bootstrap’s CSS and JavaScript.'],
+        ['framework', '🧱', 'Grid', 'grid', 'Grid layouts with all four sizes, nesting and more.'],
+        ['framework', '🧰', 'Cheatsheet', 'cheatsheet', 'Every Bootstrap component on one page.']
+      ];
+      const GROUPS = { page: ['📄 Whole page', 'var(--pink)'], snippet: ['🧩 Snippet', 'var(--lime)'], navbar: ['🧭 Navbar', 'var(--sky)'], framework: ['🧱 Basics', 'var(--orange)'] };
+      const gallery = document.getElementById('bt-gallery');
+      EXAMPLES.forEach(([group, emoji, name, slug, about]) => {
+        const card = document.createElement('article');
+        card.className = 'card rp-card bt-card';
+        card.dataset.group = group;
+        const tag = document.createElement('span');
+        tag.className = 'pill group-tag';
+        tag.textContent = GROUPS[group][0];
+        tag.style.setProperty('--c', GROUPS[group][1]);
+        const h = document.createElement('h3');
+        h.textContent = `${emoji} ${name}`;
+        const p = document.createElement('p');
+        p.textContent = about;
+        const row = document.createElement('div');
+        row.className = 'row';
+        const a = document.createElement('a');
+        a.className = 'btn btn-sky';
+        a.href = `${BASE}${slug}/`;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Open it ↗';
+        a.setAttribute('aria-label', `Open the ${name} example`);
+        row.append(a);
+        card.append(tag, h, p, row);
+        gallery.append(card);
+      });
+      document.querySelector('.bt-filters').addEventListener('click', e => {
+        const chip = e.target.closest('[data-filter]');
+        if (!chip) return;
+        document.querySelectorAll('.bt-filters [data-filter]').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+        gallery.querySelectorAll('.bt-card').forEach(card => {
+          card.hidden = chip.dataset.filter !== 'all' && card.dataset.group !== chip.dataset.filter;
+        });
+      });
+
+      // ① Copy the starter page
+      const copyBtn = document.getElementById('bt-copy');
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById('bt-starter').textContent);
+          copyBtn.textContent = '✅ Copied!';
+        } catch (e) {
+          copyBtn.textContent = 'Select and copy it ↓';
+        }
+        setTimeout(() => { copyBtn.textContent = '📋 Copy'; }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Psychology in Marketing — EQC</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --paper: #f8f6f1;
+    --accent: #d64000;
+    --teal: #1a7a6d;
+    --muted: #7a756e;
+    --slide-max: 880px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--ink);
+    overflow: hidden;
+    height: 100vh;
+    user-select: none;
+  }
+
+  /* ── slide wrapper ── */
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide {
+    position: absolute;
+    width: min(92vw, var(--slide-max));
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 3.2rem 3.6rem;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .4s ease, transform .4s ease;
+    pointer-events: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── typography ── */
+  .slide-number {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  h1 .highlight { color: var(--accent); }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+
+  p, li {
+    font-size: clamp(.95rem, 1.8vw, 1.1rem);
+    line-height: 1.65;
+    color: #3a3632;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+  }
+
+  li {
+    padding-left: 1.4rem;
+    position: relative;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: .55rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .emphasis {
+    background: var(--accent);
+    color: #fff;
+    padding: .15em .45em;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: .95em;
+  }
+
+  .teal { color: var(--teal); font-weight: 700; }
+
+  blockquote {
+    border-left: 4px solid var(--accent);
+    padding: .8rem 1.2rem;
+    margin: 1rem 0;
+    font-style: italic;
+    color: #4a4540;
+    background: rgba(214,64,0,.04);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 180px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 12px;
+    padding: 1.2rem 1.4rem;
+    text-align: center;
+  }
+
+  .stat-card .big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-card .label {
+    font-size: .8rem;
+    letter-spacing: .04em;
+    margin-top: .3rem;
+    display: block;
+    opacity: .8;
+  }
+
+  /* five traits grid */
+  .traits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: .6rem;
+    margin-top: 1rem;
+  }
+
+  .trait {
+    background: var(--ink);
+    color: var(--paper);
+    padding: .7rem .9rem;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: .85rem;
+    letter-spacing: .02em;
+  }
+
+  .trait:nth-child(2) { background: var(--accent); }
+  .trait:nth-child(4) { background: var(--teal); }
+
+  /* color swatch strip */
+  .swatch-strip {
+    display: flex;
+    gap: 4px;
+    margin-top: 1rem;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 48px;
+  }
+
+  .swatch-strip div { flex: 1; }
+
+  /* ── nav ── */
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 10;
+  }
+
+  .nav button {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.15);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav button:hover { background: rgba(255,255,255,.22); }
+
+  .progress {
+    font-size: .8rem;
+    color: rgba(255,255,255,.55);
+    font-weight: 500;
+    letter-spacing: .04em;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .credit {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.5rem;
+    font-size: .7rem;
+    color: rgba(255,255,255,.3);
+    letter-spacing: .06em;
+  }
+
+  @media (max-width: 600px) {
+    .slide { padding: 2rem 1.8rem; min-height: 360px; }
+    .stat-row { flex-direction: column; }
+  }
+</style>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- EQC Activities Hub: the back-to-hub bar on top; the lesson fills the rest of the screen -->
+  <link rel="stylesheet" href="../assets/hub-nav.css">
+  <style>
+    body { display: flex; flex-direction: column; }
+    .hub-nav { flex: none; }
+    .deck { flex: 1; min-height: 0; height: auto; }
+    .credit { top: 5.4rem; }
+  </style>
+</head>
+<body>
+  <nav class="hub-nav" aria-label="EQC Activities Hub" style="--hub-nav-gap: 0;">
+    <a class="hub-nav-btn hub-nav-back" href="../#activities">← Activities Hub</a>
+    <span class="hub-nav-title">🎨 Color Psychology</span>
+  </nav>
+
+<div class="credit">EQC Institute of Technology</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1: TITLE -->
+  <div class="slide active" data-i="0">
+    <div class="slide-number">Slide 1 of 10</div>
+    <h1>Color Psychology<br>in <span class="highlight">Marketing & Branding</span></h1>
+    <p style="margin-top:.6rem;">It's all about <strong>context</strong> — not cheat sheets.</p>
+    <p style="margin-top:1.2rem;font-size:.85rem;color:var(--muted);">Based on Gregory Ciotti's article &bull; Presented by Tim Daly, EQC</p>
+  </div>
+
+  <!-- 2: WHAT IS IT -->
+  <div class="slide" data-i="1">
+    <div class="slide-number">Slide 2 of 10</div>
+    <h2>What is Color Psychology?</h2>
+    <p>The study of how colors affect our <strong>perceptions</strong> and <strong>behaviors</strong>.</p>
+    <p style="margin-top:.8rem;">In marketing, it's about how color shapes a consumer's impression of a brand — and whether it nudges them to buy.</p>
+    <div class="stat-row">
+      <div class="stat-card">
+        <span class="big">90%</span>
+        <span class="label">of snap product judgments can be based on color alone</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: THE PROBLEM -->
+  <div class="slide" data-i="2">
+    <div class="slide-number">Slide 3 of 10</div>
+    <h2>The Problem with Simplistic Color Rules</h2>
+    <ul>
+      <li>Color is <strong>too personal</strong> — shaped by experience, culture, and context</li>
+      <li>"Green = calm" falls apart fast. Green brands environmental products <em>and</em> financial products</li>
+      <li>Brown can mean rugged leather <em>or</em> warm chocolate <em>or</em> Thanksgiving — depending on context</li>
+    </ul>
+    <blockquote>Those splashy infographics telling you "red = excitement" are about as accurate as a palm reading.</blockquote>
+  </div>
+
+  <!-- 4: APPROPRIATE -->
+  <div class="slide" data-i="3">
+    <div class="slide-number">Slide 4 of 10</div>
+    <h2>Rule 1: The Color Must <span class="highlight">Fit</span></h2>
+    <p>Research says <span class="teal">perceived appropriateness</span> matters more than the individual color.</p>
+    <p style="margin-top:.8rem;">The key question:</p>
+    <blockquote>"Does this color feel right for what I'm selling?"</blockquote>
+    <p style="margin-top:.6rem;font-size:.9rem;color:var(--muted);">Consumer reaction to "fit" predicts success better than picking a supposedly universal color.</p>
+  </div>
+
+  <!-- 5: BRAND PERSONALITY -->
+  <div class="slide" data-i="4">
+    <div class="slide-number">Slide 5 of 10</div>
+    <h2>Rule 2: Show Your Brand's <span class="highlight">Personality</span></h2>
+    <p>Stanford's Jennifer Aaker identified five core brand personality dimensions:</p>
+    <div class="traits">
+      <div class="trait">Sincerity</div>
+      <div class="trait">Excitement</div>
+      <div class="trait">Competence</div>
+      <div class="trait">Sophistication</div>
+      <div class="trait">Ruggedness</div>
+    </div>
+    <p style="margin-top:1rem;">Colors should <strong>support the personality you want to portray</strong> — not follow stereotypes.</p>
+  </div>
+
+  <!-- 6: AUDIENCE -->
+  <div class="slide" data-i="5">
+    <div class="slide-number">Slide 6 of 10</div>
+    <h2>Rule 3: Know Your <span class="highlight">Audience</span></h2>
+    <ul>
+      <li>Research shows men tend to prefer <strong>bold colors</strong> and darker shades</li>
+      <li>Women tend to prefer <strong>softer colors</strong> and lighter tints</li>
+      <li>But culture, environment, and individual taste <em>always</em> override broad rules</li>
+      <li>Many successful brands deliberately <strong>break gender stereotypes</strong></li>
+    </ul>
+  </div>
+
+  <!-- 7: DIFFERENTIATION -->
+  <div class="slide" data-i="6">
+    <div class="slide-number">Slide 7 of 10</div>
+    <h2>Rule 4: <span class="highlight">Stand Out</span></h2>
+    <p>The <strong>Isolation Effect</strong>: items that stand out are remembered better.</p>
+    <ul style="margin-top:.8rem;">
+      <li>New brands should pick colors that <strong>differentiate</strong> from competitors</li>
+      <li>Use a base palette of <strong>similar hues</strong> with a <strong>contrasting accent</strong></li>
+      <li>That famous red-vs-green button test? It wasn't "red power" — it was <em>contrast</em></li>
+    </ul>
+    <div class="swatch-strip">
+      <div style="background:#2b6a5e"></div>
+      <div style="background:#3a8a7a"></div>
+      <div style="background:#4aaa92"></div>
+      <div style="background:#d64000"></div>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.4rem;">↑ Analogous base + contrasting accent</p>
+  </div>
+
+  <!-- 8: NAMING -->
+  <div class="slide" data-i="7">
+    <div class="slide-number">Slide 8 of 10</div>
+    <h2>Rule 5: <span class="highlight">Name</span> Your Colors Well</h2>
+    <ul>
+      <li>"Mocha" was rated far more likeable than "brown" — same exact color</li>
+      <li>Fancy paint names were preferred over plain ones</li>
+      <li>Crayon colors called "razzmatazz" beat "lemon yellow"</li>
+    </ul>
+    <p style="margin-top:1rem;">Unusual, evocative names make people <strong>like the color more</strong> — across products from jelly beans to sweatshirts.</p>
+  </div>
+
+  <!-- 9: TAKEAWAYS -->
+  <div class="slide" data-i="8">
+    <div class="slide-number">Slide 9 of 10</div>
+    <h2>Key Takeaways</h2>
+    <ul>
+      <li>There is <strong>no universal cheat sheet</strong> for choosing brand colors</li>
+      <li>Context, fit, and personality matter more than generic color meanings</li>
+      <li>Use contrast strategically — especially for calls to action</li>
+      <li>Think about what your <strong>audience expects</strong> — then decide whether to match or break that expectation</li>
+      <li>Even the <em>name</em> you give a color changes how people feel about it</li>
+    </ul>
+  </div>
+
+  <!-- 10: DISCUSSION -->
+  <div class="slide" data-i="9">
+    <div class="slide-number">Slide 10 of 10</div>
+    <h2>Discussion 💬</h2>
+    <p style="margin-bottom:1rem;">Think about a brand you use every day:</p>
+    <ul>
+      <li>What colors do they use?</li>
+      <li>Do those colors <strong>fit</strong> the product?</li>
+      <li>What <strong>personality</strong> do the colors communicate?</li>
+      <li>Do they <strong>stand out</strong> from competitors — or blend in?</li>
+    </ul>
+    <p style="margin-top:1.2rem;font-size:.85rem;color:var(--muted);">Tim Daly &bull; EQC Institute of Technology &bull; Diploma of IT</p>
+  </div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <div class="progress" id="prog">1 / 10</div>
+  <button id="next" aria-label="Next slide">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function go(to) {
+    if (to < 0 || to >= total) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    current = to;
+    slides.forEach(s => s.classList.remove('exit'));
+    slides[current].classList.add('active');
+    document.getElementById('prog').textContent = `${current + 1} / ${total}`;
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('next').addEventListener('click', () => go(current + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+  });
+
+  /* swipe support for mobile */
+  let sx = 0;
+  document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) dx > 0 ? go(current - 1) : go(current + 1);
+  });
+</script>
+
+</body>
+</html>

@@ -166,7 +166,6 @@ body.picker-theatre #picker {
   margin-inline: auto;
   padding: clamp(10px, 1.6vw, 22px) clamp(14px, 2.6vw, 40px) 26px;
 }
-.hub-pane:focus-visible { outline: 4px solid var(--bulb); outline-offset: -4px; }
 
 /* Home: QR codes and noticeboard on the left, Name Picker on the right */
 .home-grid { display: grid; gap: 22px; }
@@ -213,6 +212,36 @@ body.picker-theatre #picker-names-done { display: none; }
 @media (max-width: 900px) { body.picker-theatre .picker-wrap.compact { grid-template-columns: 1fr; } }
 
 .games-tiles { max-width: 1180px; width: 100%; margin-inline: auto; }
+
+/* Activities: compact tiles (emoji on the left) so a dozen fit the projector */
+.activity-tiles { gap: clamp(14px, 1.6vw, 22px); }
+.activity-tiles .tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-content: center;
+  min-height: 0;
+  padding: 16px 20px;
+}
+.activity-tiles .tile .emoji { grid-row: 1 / span 2; align-self: center; margin: 0; padding: 0; font-size: clamp(2.4rem, 3.2vw, 3.4rem); }
+.activity-tiles .tile h3 { font-size: clamp(1.2rem, 1.45vw, 1.6rem); }
+.activity-tiles .tile p { font-size: clamp(.95rem, 1vw, 1.1rem); line-height: 1.35; }
+/* A sticker on the corner: Lesson or Resource */
+.tile .tag {
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  padding: 1px 12px 0;
+  font-size: .85rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  rotate: 3deg;
+}
 .phone-hint { margin: 26px 0 0; text-align: center; font-weight: 800; font-size: clamp(1.1rem, 1.5vw, 1.4rem); }
 .clones-note { margin: 0 0 20px; font-weight: 600; font-size: 1.1rem; }
 .clones-note a, .hub-foot a { color: var(--page-link); }
@@ -546,8 +575,8 @@ body.stage-open { overflow: hidden; }
   .games-tiles .tile .emoji { font-size: clamp(4rem, 11vh, 7.5rem); }
   .games-tiles .tile h3 { font-size: clamp(2rem, 3vw, 3rem); }
   .games-tiles .tile p { font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
-  .activity-tiles { flex: 1 1 auto; max-height: 660px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
-  .activity-tiles .tile { min-height: 0; }
+  #activities { padding-bottom: 14px; }
+  .activity-tiles { flex: 1 1 auto; min-height: 0; max-height: 640px; padding-top: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   .clone-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .clone-tiles .tile { min-height: clamp(240px, 42vh, 380px); }
 
@@ -565,8 +594,11 @@ body.stage-open { overflow: hidden; }
 @media (min-width: 1600px) and (min-height: 900px) {
   .hub-pane { max-width: 1800px; }
   .games-tiles .tile { min-height: clamp(280px, 58vh, 660px); }
-  .hub-pane .tile h3 { font-size: 2.3rem; }
-  .hub-pane .tile p { font-size: 1.3rem; }
+  .games-tiles .tile h3, .clone-tiles .tile h3 { font-size: 2.3rem; }
+  .games-tiles .tile p, .clone-tiles .tile p { font-size: 1.3rem; }
+  .activity-tiles { max-height: 820px; }
+  .activity-tiles .tile h3 { font-size: 1.85rem; }
+  .activity-tiles .tile p { font-size: 1.2rem; }
   .phone-hint { font-size: 1.6rem; }
 }
 @media (max-width: 991.98px), (max-height: 599.98px) {

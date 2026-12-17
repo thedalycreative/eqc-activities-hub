@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframing · EQC Activities Hub</title>
+  <meta name="description" content="Plan a website in boxes before you build it in code: what a wireframe is, three real example site maps, a wireframe built in HTML, a checklist and free tools.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../assets/hub.css">
+  <link rel="stylesheet" href="../assets/resource-page.css">
+  <style>
+    .wf-kinds .card { --c: var(--paper); }
+    .wf-kinds .big { font-size: 1.15rem; font-weight: 700; }
+    .wf-example .rp-shot { aspect-ratio: 16 / 10; }
+    .wf-frame { width: 100%; height: min(70vh, 640px); background: #fff; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 7px 0 var(--ink); }
+    .wf-split { display: grid; gap: clamp(20px, 3vw, 32px); align-items: start; }
+    @media (min-width: 980px) { .wf-split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+    .wf-split .card + .card { margin-top: 0; }
+    .wf-done { margin: 14px 0 0; padding: 10px 14px; font-weight: 800; background: var(--bulb); border: 3px solid var(--ink); border-radius: 14px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="toolbar rp-toolbar">
+      <a class="btn btn-ghost" href="../#activities">← Activities Hub</a>
+    </div>
+
+    <header class="marquee">
+      <h1>📐 Wireframing</h1>
+      <p>Plan it in boxes before you build it in code.</p>
+    </header>
+
+    <nav class="rp-jump" aria-label="On this page">
+      <a class="pill" href="#what" style="--c: var(--bulb)">① What’s a wireframe?</a>
+      <a class="pill" href="#examples" style="--c: var(--sky)">② Example site maps</a>
+      <a class="pill" href="#html" style="--c: var(--pink)">③ A wireframe in HTML</a>
+      <a class="pill" href="#your-turn" style="--c: var(--lime)">④ Your turn</a>
+      <a class="pill" href="#tools" style="--c: var(--teal)">⑤ Free tools</a>
+    </nav>
+
+    <section class="group" id="what" aria-labelledby="g-what">
+      <h2 id="g-what">① What’s a wireframe?</h2>
+      <p class="rp-lede">A wireframe is the <strong>plan</strong> for a website: plain boxes and labels that show what goes where, before any colours, photos or code. Think of it as the frame of a house before the paint goes on. Moving a box takes seconds; moving finished code takes hours.</p>
+      <div class="rp-grid wf-kinds">
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">🗺️</span>
+          <h3>Site map</h3>
+          <p class="big">Which pages the site has, and how they link together.</p>
+          <p>The navbar and footer links, plus forms and pop-ups. The three PDF examples below are site maps.</p>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">🔲</span>
+          <h3>Page wireframe</h3>
+          <p class="big">Grey boxes for where things sit on one page.</p>
+          <p>Header, hero, content sections, footer. The HTML example in ③ is a page wireframe turned into code.</p>
+        </article>
+        <article class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">✏️</span>
+          <h3>Low-fi first</h3>
+          <p class="big">Boxes, lines and labels only.</p>
+          <p>No colours or fonts yet, so everyone talks about the layout, not the looks. Pen and paper counts!</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" id="examples" aria-labelledby="g-examples">
+      <h2 id="g-examples">② Example site maps</h2>
+      <p class="rp-lede">Three real wireframes, from simple to wild. Click one to open the full PDF and zoom in.</p>
+      <div class="rp-grid wide">
+        <article class="card rp-card wf-example">
+          <a href="examples/wireframe-example-1.pdf" target="_blank" rel="noopener"><img class="rp-shot" src="examples/wireframe-example-1.jpg" alt="Site map: a navbar with About, What we do, Image Gallery, Contact and Subscribe pages, each with its content boxes, and a matching footer" loading="lazy" width="1600" height="892"></a>
+          <h3>Example 1: navbar to footer</h3>
+          <p>Every navbar link drops down to the boxes on its page, then shows up again in the footer. Spot the two forms in blue.</p>
+          <div class="row"><a class="btn btn-sky" href="examples/wireframe-example-1.pdf" target="_blank" rel="noopener">📄 Open the PDF</a></div>
+        </article>
+        <article class="card rp-card wf-example">
+          <a href="examples/wireframe-example-2.pdf" target="_blank" rel="noopener"><img class="rp-shot" src="examples/wireframe-example-2.jpg" alt="Site map for a Bitcoin basics site: Home, About, Contact and Bitcoin Basics pages with mission, team, FAQs, a login form, visuals and quizzes" loading="lazy" width="1477" height="1600"></a>
+          <h3>Example 2: a learning site</h3>
+          <p>A Bitcoin basics site with a login form, visuals and quizzes. Notice how the footer repeats the main pages.</p>
+          <div class="row"><a class="btn btn-sky" href="examples/wireframe-example-2.pdf" target="_blank" rel="noopener">📄 Open the PDF</a></div>
+        </article>
+        <article class="card rp-card wf-example">
+          <a href="examples/wireframe-example-extreme.pdf" target="_blank" rel="noopener"><img class="rp-shot" src="examples/wireframe-example-extreme.jpg" alt="A very large site map with dozens of pages, coloured link lines and external third-party pages" loading="lazy" width="1600" height="996"></a>
+          <h3>Example 3: the extreme one 🤯</h3>
+          <p>A camping site with pages by state and by scenery, a gear blog, logins and third-party pages. Zoom right in on the PDF!</p>
+          <div class="row"><a class="btn btn-sky" href="examples/wireframe-example-extreme.pdf" target="_blank" rel="noopener">📄 Open the PDF (4.7 MB)</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" id="html" aria-labelledby="g-html">
+      <h2 id="g-html">③ A wireframe in HTML</h2>
+      <p class="rp-lede">The next step: build the boxes in HTML and CSS, with grey placeholder pictures and “Lorem ipsum” text. Then swap in the real content and style once the layout works.</p>
+      <div class="wf-split">
+        <iframe class="wf-frame" src="completed-example/" title="A completed page wireframe built in HTML and CSS" loading="lazy"></iframe>
+        <div class="card rp-card">
+          <h3>What’s in it?</h3>
+          <ul>
+            <li>A header with a logo, 4 menu items and log-in buttons</li>
+            <li>A hero banner with a title and a “Learn more” button</li>
+            <li>“Our Services” cards, feature rows and a pricing section</li>
+            <li>Grey boxes where the photos will go</li>
+          </ul>
+          <div class="row">
+            <a class="btn btn-pink" href="completed-example/" target="_blank" rel="noopener">↗ Open full page</a>
+            <a class="btn" href="completed-wireframe-example.zip" download>⬇️ Download the files</a>
+          </div>
+          <p class="rp-note">Open <code>index.html</code> with Live Server, then change one box at a time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="group" id="your-turn" aria-labelledby="g-turn">
+      <h2 id="g-turn">④ Your turn: wireframe your site</h2>
+      <div class="wf-split">
+        <div class="card">
+          <div class="rp-progress" aria-live="polite"><span id="wf-count">0 of 7 done</span><span class="bar" aria-hidden="true"><span></span></span></div>
+          <ul class="rp-checks" id="wf-checks">
+            <li class="rp-check"><label><input type="checkbox"><span>List every page<small>Home, About, Contact… Write them on sticky notes so you can move them.</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Draw the navbar<small>Which pages are in it? Does the logo go home?</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Draw the footer<small>Repeat the main links, add socials and the copyright line.</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Box out each page<small>Header, hero, content sections, footer. Boxes and labels only.</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Mark the forms, pictures and buttons<small>Use one colour for anything people can click or fill in.</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Add notes for anything that moves<small>Pop-ups, carousels, dropdown menus.</small></span></label></li>
+            <li class="rp-check"><label><input type="checkbox"><span>Test it on a classmate<small>Can they find the Contact page in under 10 seconds?</small></span></label></li>
+          </ul>
+          <p class="wf-done" id="wf-done" hidden>🎉 Wireframe ready! Now build the boxes in HTML.</p>
+        </div>
+        <div class="card rp-card">
+          <span class="rp-emoji" aria-hidden="true">💡</span>
+          <h3>Tips</h3>
+          <ul>
+            <li>Start on paper: it’s the fastest wireframe tool there is.</li>
+            <li>Draw the phone version too. What stacks? What hides in a menu?</li>
+            <li>Keep it grey. Colour comes later, in your CSS.</li>
+            <li>Use real headings, not “Heading 1”, so the plan makes sense.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="group" id="tools" aria-labelledby="g-tools">
+      <h2 id="g-tools">⑤ Free tools and good reads</h2>
+      <ul class="rp-links">
+        <li><a class="rp-link" href="https://excalidraw.com/" target="_blank" rel="noopener" style="--c: var(--bulb)"><span class="rp-emoji" aria-hidden="true">✍️</span><strong>Excalidraw</strong><small>Free, no sign-up, hand-drawn look. Great for quick boxes.</small></a></li>
+        <li><a class="rp-link" href="https://wireframe.cc/" target="_blank" rel="noopener" style="--c: var(--sky)"><span class="rp-emoji" aria-hidden="true">🔲</span><strong>Wireframe.cc</strong><small>A deliberately simple wireframing tool in your browser.</small></a></li>
+        <li><a class="rp-link" href="https://www.figma.com/" target="_blank" rel="noopener" style="--c: var(--pink)"><span class="rp-emoji" aria-hidden="true">🎨</span><strong>Figma</strong><small>The industry favourite, with a free plan. Wireframe today, design tomorrow.</small></a></li>
+        <li><a class="rp-link" href="https://balsamiq.com/" target="_blank" rel="noopener" style="--c: var(--lime)"><span class="rp-emoji" aria-hidden="true">🧩</span><strong>Balsamiq</strong><small>Classic low-fi wireframes. Free trial, with deals for students and educators.</small></a></li>
+        <li><a class="rp-link" href="https://www.freecodecamp.org/news/what-is-a-wireframe-ux-design-tutorial-website/" target="_blank" rel="noopener" style="--c: var(--teal)"><span class="rp-emoji" aria-hidden="true">📖</span><strong>freeCodeCamp: What is a wireframe?</strong><small>A developer’s guide to wireframing your next site.</small></a></li>
+        <li><a class="rp-link" href="https://balsamiq.com/blog/what-are-wireframes/" target="_blank" rel="noopener" style="--c: var(--orange)"><span class="rp-emoji" aria-hidden="true">📖</span><strong>Balsamiq: a guide for non-designers</strong><small>What wireframes are and how to start one.</small></a></li>
+      </ul>
+    </section>
+
+    <footer class="rp-foot">Made by <a href="https://thedalycreative.com" target="_blank" rel="noopener">Tim Daly</a> for EQC classes</footer>
+  </main>
+
+  <script>
+    // ④ The checklist: count what's ticked, and remember it on this device.
+    (() => {
+      const KEY = 'eqc-wireframe-checklist';
+      const boxes = [...document.querySelectorAll('#wf-checks input')];
+      const bar = document.querySelector('.rp-progress .bar span');
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { /* private browsing */ }
+      boxes.forEach((box, i) => { box.checked = saved[i] === true; });
+      const paint = () => {
+        const done = boxes.filter(b => b.checked).length;
+        document.getElementById('wf-count').textContent = `${done} of ${boxes.length} done`;
+        bar.parentElement.style.setProperty('--done', `${(done / boxes.length) * 100}%`);
+        document.getElementById('wf-done').hidden = done !== boxes.length;
+        try { localStorage.setItem(KEY, JSON.stringify(boxes.map(b => b.checked))); } catch (e) { /* ignore */ }
+      };
+      boxes.forEach(box => box.addEventListener('change', paint));
+      paint();
+    })();
+  </script>
+</body>
+</html>
